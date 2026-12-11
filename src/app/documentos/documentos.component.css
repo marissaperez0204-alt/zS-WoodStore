@@ -1,0 +1,185 @@
+/* Misma apariencia que Clientes (que a su vez usa la de Productos) */
+@import '../clients/clientes.css';
+
+/* Quitar estilos de columnas especificos de Productos */
+.documentos td {
+  font-family: inherit;
+  font-weight: normal;
+  color: #07203a !important;
+}
+.documentos td:nth-child(4) {
+  background: none;
+  padding: 15px;
+}
+
+.documentos .action-bar {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Ruta (migas de pan) */
+.doc-ruta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.doc-ruta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  color: #0b4da0;
+  font-weight: 600;
+  border: 1px solid rgba(11, 77, 160, 0.35);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.doc-ruta-item:hover {
+  background: rgba(11, 77, 160, 0.08);
+}
+.doc-ruta-item .material-icons {
+  font-size: 18px;
+}
+.doc-ruta-sep {
+  color: #0b4da0;
+  font-size: 18px;
+}
+
+/* Mensajes */
+.doc-mensaje {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #e8f8ee;
+  border: 1px solid #2ecc71;
+  color: #14532d;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+.doc-mensaje.error {
+  background: #fdecea;
+  border-color: #e74c3c;
+  color: #7f1d1d;
+}
+.doc-mensaje-cerrar {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Tarjetas de carpetas principales */
+.doc-carpetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+}
+.doc-carpeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid rgba(11, 77, 160, 0.2);
+  box-shadow: 0 4px 14px rgba(11, 77, 160, 0.1);
+  border-radius: 14px;
+  padding: 20px;
+  color: #07203a;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.doc-carpeta:hover {
+  background: #f3f8ff;
+  border-color: #0b4da0;
+  transform: translateY(-3px);
+}
+.doc-carpeta-icono {
+  font-size: 42px;
+  color: #f6c344;
+}
+.doc-carpeta-nombre {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0b4da0;
+}
+.doc-carpeta-desc {
+  font-size: 13px;
+  color: #475569;
+}
+
+.doc-nota {
+  color: #334155;
+  font-size: 14px;
+  margin: 18px 0;
+}
+
+/* Tabla de archivos */
+.doc-zona {
+  border: 2px dashed transparent;
+  border-radius: 12px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.doc-zona.arrastrando {
+  border-color: #f6c344;
+  background: rgba(246, 195, 68, 0.12);
+}
+.doc-nombre {
+  text-align: left;
+  word-break: break-word;
+}
+.doc-nombre .material-icons {
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.doc-icono {
+  color: #0b4da0;
+}
+.doc-icono-carpeta {
+  color: #f6c344;
+}
+.doc-link {
+  background: none;
+  border: none;
+  color: #07203a;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+}
+.doc-link:hover {
+  text-decoration: underline;
+}
+.doc-vacio {
+  text-align: center;
+  padding: 30px;
+  color: #334155;
+}
+.documentos td.doc-vacio {
+  color: #07203a !important;
+}
+
+/* Boton de subir (es un label con un input oculto) */
+.doc-subir.disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Campo del modal Nueva carpeta */
+.doc-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 15px;
+  margin: 8px 0 16px;
+  box-sizing: border-box;
+}

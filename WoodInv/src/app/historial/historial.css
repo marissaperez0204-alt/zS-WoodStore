@@ -1,0 +1,27 @@
+/* Importar estilos base */
+@import '../products/productos.css';
+
+/* Sobreescribir colores del menú para que coincidan con Shipment Tally */
+.sidebar-menu {
+  background: linear-gradient(180deg, rgba(11,77,160,0.95), rgba(44,120,210,0.95)) !important;
+  box-shadow: 0 10px 30px rgba(11,77,160,0.12) !important;
+}
+
+.menu-header {
+  background: rgba(7,16,38,0.95) !important;
+}
+
+/* Estilos específicos para Historial */
+.card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.94));
+  border: 1px solid rgba(11,77,160,0.06);
+  border-radius: 15px;
+  padding: 25px;
+  margin-bottom: 20px;
+  box-shadow: 0 18px 50px rgba(9,30,66,0.06);
+}
+
+.card h2 {
+  color: var(--bg-900);
+  margin-bottom: 15px;
+}

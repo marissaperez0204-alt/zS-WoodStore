@@ -1,0 +1,51 @@
+@import '../products/productos.css';
+
+/* Sobreescribir colores del menú para que coincidan con Shipment Tally */
+.sidebar-menu {
+  background: linear-gradient(180deg, rgba(11,77,160,0.95), rgba(44,120,210,0.95)) !important;
+  box-shadow: 0 10px 30px rgba(11,77,160,0.12) !important;
+}
+
+.menu-header {
+  background: rgba(7,16,38,0.95) !important;
+}
+
+/* Estilos específicos para Clientes de Envíos */
+.envio-count {
+  background: var(--accent);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-block;
+}
+
+/* Separador visual para campos de envíos */
+.form-row + .form-group {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(11,77,160,0.1);
+}
+
+/* Etiquetas para campos de envíos */
+.form-group label {
+  font-weight: 600;
+  color: var(--bg-900);
+  margin-bottom: 6px;
+  display: block;
+}
+
+/* Estilo para campos de envíos específicos */
+.form-group textarea[name="preferenciasEnvio"],
+.form-group textarea[name="notasEspeciales"] {
+  font-style: italic;
+  background: rgba(11,77,160,0.02);
+}
+
+/* Resaltar campos importantes */
+.form-group input[name="direccionEntregaFrecuente"],
+.form-group input[name="contactoPreferido"] {
+  border-left: 3px solid var(--accent);
+  background: rgba(11,77,160,0.03);
+}

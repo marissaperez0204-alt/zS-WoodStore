@@ -1,0 +1,22 @@
+# OPCIONAL: escala solo entre 2 y 5 copias segun el uso de CPU.
+# Requiere metrics-server en el cluster.
+#   kubectl apply -f k8s/opcional/hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: woodstore
+  namespace: woodstore
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: woodstore
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

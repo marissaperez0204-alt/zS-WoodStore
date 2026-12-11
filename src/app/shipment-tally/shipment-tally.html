@@ -1,0 +1,206 @@
+<div class="app shipment-tally-container">
+  <main class="container" id="main">
+    <div class="top-flags" aria-hidden="false">
+      <label><input type="checkbox"> Solid</label>
+      <label><input type="checkbox"> Solid Prime</label>
+      <label><input type="checkbox"> FJ</label>
+      <label><input type="checkbox"> Primed FJ</label>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <label>Tamaño (Size)</label>
+        <input [(ngModel)]="state.barrote" type="text" placeholder="e.g. 2x6">
+      </div>
+      <div class="card">
+        <label>Mill Order</label>
+        <input [(ngModel)]="state.millorder" type="text" placeholder="e.g. WOOD-12345">
+      </div>
+      <div class="card">
+        <label>Fecha</label>
+        <input [(ngModel)]="state.fechaOrden" type="date">
+      </div>
+      <div class="card">
+        <label>Piezas por bulto (default)</label>
+        <input [(ngModel)]="state.defaultPxb" type="number" min="1">
+      </div>
+      <div class="card">
+        <label>Cant. Ordenada</label>
+        <input [(ngModel)]="state.quantOrdered" type="text">
+      </div>
+      <div class="card">
+        <label>Custom Ordered</label>
+        <input [(ngModel)]="state.customOrdered" type="text">
+      </div>
+      <div class="card">
+        <label>Lot No</label>
+        <input [(ngModel)]="state.lotNo" type="text">
+      </div>
+      <div class="card">
+        <label>Ship To / Destination</label>
+        <input [(ngModel)]="state.shipTo" type="text">
+      </div>
+      <div class="card">
+        <label>Barrote p/Empaque</label>
+        <input [(ngModel)]="state.barroteEmpaque" type="text" placeholder="e.g. 1x3">
+      </div>
+      <div class="card">
+        <label>Size</label>
+        <input [(ngModel)]="state.size" type="text" placeholder="e.g. 1x6">
+      </div>
+      <div class="card">
+        <label>Quant Ordered</label>
+        <input [(ngModel)]="state.quantOrdered2" type="text" placeholder="e.g. 5000">
+      </div>
+    </div>
+
+    <div class="tablas-wrap" id="tablas">
+      <div class="tabla-wrap" *ngFor="let pattern of state.patterns; let i = index">
+        <div class="tabla-head">
+          <div style="flex:1">
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+              <div style="flex:1;min-width:100px;">
+                <label class="small-muted">Unit</label>
+                <input [(ngModel)]="pattern.meta.unit" type="text" placeholder="Unit">
+              </div>
+              <div style="flex:1;min-width:100px;">
+                <label class="small-muted">Pat. No.</label>
+                <input [(ngModel)]="pattern.meta.pat" type="text" placeholder="Pattern No.">
+              </div>
+              <div style="flex:1;min-width:100px;">
+                <label class="small-muted">Size</label>
+                <input [(ngModel)]="pattern.meta.size_pat" type="text" placeholder="Size">
+              </div>
+              <div style="flex:1;min-width:100px;">
+                <label class="small-muted">Quant Ordered</label>
+                <input [(ngModel)]="pattern.meta.quantOrdered_pat" type="text" placeholder="Quant Ordered">
+              </div>
+              <div style="width:160px;flex-shrink:0;">
+                <label class="small-muted">Piezas por bulto (pxb)</label>
+                <input [(ngModel)]="pattern.pxb" type="number" min="1" style="width:100%" (change)="onPatternChange(i)">
+              </div>
+            </div>
+
+            <div class="meta-grid" style="align-items:center">
+              <label style="display:flex;align-items:center;gap:6px">
+                <input type="checkbox" [(ngModel)]="pattern.meta.cert"> 
+                <span class="small-muted">Certified</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:6px">
+                <input type="checkbox" [(ngModel)]="pattern.meta.propacks" (change)="onPatternChange(i)"> 
+                <span class="small-muted">ProPacks</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:6px">
+                <input type="checkbox" [(ngModel)]="pattern.meta.simplify" (change)="onPatternChange(i)"> 
+                <span class="small-muted">Simplificar</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:6px; background:#fef3c7; padding:4px 8px; border-radius:6px">
+                <input type="checkbox" [(ngModel)]="pattern.meta.etiqueta"> 
+                <span style="font-size:13px; color:#92400e; font-weight:700;">Etiqueta</span>
+              </label>
+              <div style="margin-left:auto;display:flex;gap:6px" class="pattern-actions">
+                <button class="button" (click)="duplicatePattern(i)" title="Duplicar">📄 Duplicar</button>
+                <button class="button" (click)="removePattern(i)" title="Eliminar">🗑️ Eliminar</button>
+              </div>
+            </div>
+
+            <div class="meta-grid small-muted" style="margin-top:6px">
+              <label><input type="checkbox"> Solid</label>
+              <label><input type="checkbox"> Solid Prime</label>
+              <label><input type="checkbox"> FJ</label>
+              <label><input type="checkbox"> Primed FJ</label>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Standard Mode -->
+        <div [attr.data-mode]="'standard'" [style.display]="pattern.meta.simplify ? 'none' : 'block'" style="overflow-x: auto;">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Length (ft)</th>
+                <th class="bundles-header">{{ pattern.meta.propacks ? 'ProPacks' : 'Bundles' }}</th>
+                <th>Remaining Pcs</th>
+                <th>Total Pcs</th>
+                <th>LF</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of pattern.rows; let j = index" [attr.data-length]="row.length">
+                <td>{{ row.length }}</td>
+                <td>
+                  <div class="bundle-input-wrap">
+                    <button class="step-btn dec" (click)="decrementBundles(i, j)" title="menos">−</button>
+                    <input type="number" min="0" [(ngModel)]="row.bundles" style="width:60px;text-align:center" (input)="onPatternChange(i)">
+                    <button class="step-btn inc" (click)="incrementBundles(i, j)" title="más">+</button>
+                  </div>
+                </td>
+                <td><input type="number" min="0" [(ngModel)]="row.remaining" style="width:70px" (input)="onPatternChange(i)"></td>
+                <td>{{ (row.bundles * pattern.pxb + row.remaining) }}</td>
+                <td>{{ (row.bundles * pattern.pxb + row.remaining) * row.length }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Simplified Mode -->
+        <div [attr.data-mode]="'simplified'" [style.display]="pattern.meta.simplify ? 'block' : 'none'" style="overflow-x: auto;">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Length (in)</th>
+                <th class="bundles-header">{{ pattern.meta.propacks ? 'ProPacks' : 'Bundles' }}</th>
+                <th>Remaining Pcs</th>
+                <th>Total Pcs</th>
+                <th>LF</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr [attr.data-simplified-row]="true">
+                <td><input type="number" min="1" [(ngModel)]="pattern.simplified.length" style="width:70px;text-align:center" (input)="onPatternChange(i)"></td>
+                <td>
+                  <div class="bundle-input-wrap">
+                    <button class="step-btn dec" (click)="decrementBundles(i)" title="menos">−</button>
+                    <input type="number" min="0" [(ngModel)]="pattern.simplified.bundles" style="width:60px;text-align:center" (input)="onPatternChange(i)">
+                    <button class="step-btn inc" (click)="incrementBundles(i)" title="más">+</button>
+                  </div>
+                </td>
+                <td><input type="number" min="0" [(ngModel)]="pattern.simplified.remaining" style="width:70px" (input)="onPatternChange(i)"></td>
+                <td>{{ (pattern.simplified.bundles * pattern.pxb + pattern.simplified.remaining) }}</td>
+                <td>{{ ((pattern.simplified.length / 12) * (pattern.simplified.bundles * pattern.pxb + pattern.simplified.remaining)) | number:'2.2-2' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="totales">
+          <div class="tot-card">Total Bundles<br><span>{{ pattern.totals?.bundles || 0 }}</span></div>
+          <div class="tot-card">Total Pcs<br><span>{{ pattern.totals?.pcs || 0 }}</span></div>
+          <div class="tot-card">Total LF<br><span>{{ pattern.totals?.lf || '0.00' }}</span></div>
+          <div class="tot-card" [style.display]="pattern.meta.propacks ? 'block' : 'none'">Total de ProPacks<br><span>{{ pattern.totals?.proPacks || 0 }}</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:6px" class="small-muted">Autosave activo — los cambios se guardan automáticamente en tu navegador.</div>
+  </main>
+
+  <div class="actions-bottom" aria-hidden="false">
+    <div class="actions-panel" role="toolbar" aria-label="acciones">
+      <button class="button" (click)="addPattern()" title="Agregar patrón">➕ Agregar patrón</button>
+      <div style="width:1px;background:linear-gradient(180deg, rgba(11,77,160,0.06), rgba(11,77,160,0.02));height:36px"></div>
+      
+      <button class="button" (click)="handlePrint()" title="Imprimir">🖨️ Imprimir</button>
+      <button class="button" (click)="generatePDF()" title="Descargar solo PDF">📄 PDF</button>
+      <button class="button primary" (click)="finalizeOrder()" title="Descargar PDF y finalizar la orden">✅ Finalizar y Descargar</button>
+
+      <div style="width:1px;background:linear-gradient(180deg, rgba(11,77,160,0.06), rgba(11,77,160,0.02));height:36px;margin-left:8px"></div>
+
+      <button class="button ghost" (click)="newOrder()" title="Comenzar nueva orden">🆕 Nueva orden</button>
+
+      <div style="margin-left:auto;padding-left:10px" class="small-muted">
+        Grand Totals — Pzs: {{ grandTotals.pzs }} | LF: {{ grandTotals.lf }} | Bundles: {{ grandTotals.bundles }} | ProPacks: {{ grandTotals.proPacks }}
+      </div>
+    </div>
+  </div>
+</div>

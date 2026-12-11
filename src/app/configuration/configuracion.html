@@ -1,0 +1,372 @@
+<div class="main-wrapper">
+  <div class="top-header">
+    <button class="menu-button" (click)="toggleMenu()">
+      <span class="material-symbols-outlined">dehaze</span>
+    </button>
+    <h1>Configuración</h1>
+  </div>
+
+  <div class="sidebar-menu" [class.open]="menuAbierto">
+    <div class="menu-header">
+      <h2>Menú</h2>
+      <button class="close-button" (click)="toggleMenu()">✕</button>
+    </div>
+    <nav class="menu-nav">
+      <a routerLink="/main" class="menu-item">
+        <span class="material-icons">inventory_2</span>
+        Stock General
+      </a>
+      <a routerLink="/productos" class="menu-item">
+        <span class="material-icons">shopping_cart</span>
+        Catálogo de Perfiles
+      </a>
+      <a routerLink="/proveedores" class="menu-item">
+        <span class="material-icons">local_shipping</span>
+        Proveedores de Materiales
+      </a>
+      <a routerLink="/clientes" class="menu-item">
+        <span class="material-icons">people</span>
+        Clientes de Envíos
+      </a>
+      <a routerLink="/cotizaciones" class="menu-item">
+        <span class="material-icons">description</span>
+        Cotizaciones de Envío
+      </a>
+      <a routerLink="/shipment-tally" class="menu-item">
+        <span class="material-icons">inventory</span>
+        Shipment Tally
+      </a>
+      <a routerLink="/historial" class="menu-item">
+        <span class="material-icons">history</span>
+        Historial
+      </a>
+      <a routerLink="/analytics" class="menu-item">
+        <span class="material-icons">analytics</span>
+        Analytics
+      </a>
+      <a routerLink="/auditoria" class="menu-item">
+        <span class="material-icons">policy</span>
+        Auditoría
+      </a>
+      <a routerLink="/documentos" class="menu-item">
+        <span class="material-icons">folder_shared</span>
+        Documentos
+      </a>
+      <a routerLink="/configuracion" class="menu-item active">
+        <span class="material-icons">settings</span>
+        Configuración
+      </a>
+      <a routerLink="/login" class="menu-item logout">
+        <span class="material-icons">logout</span>
+        Cerrar Sesión
+      </a>
+    </nav>
+  </div>
+
+  <div class="menu-overlay" *ngIf="menuAbierto" (click)="toggleMenu()"></div>
+
+  <div class="content-area config-container">
+    
+    <div class="mensaje-exito" *ngIf="mensajeExito">
+      {{ mensajeExito }}
+    </div>
+
+    <div class="config-card">
+      <div class="card-header">
+        <span class="material-icons">account_circle</span>
+        <h2>Información del Usuario</h2>
+        <button class="btn-edit-profile" (click)="abrirModalEditarPerfil()">
+          <span class="material-icons">edit</span>
+          Editar
+        </button>
+      </div>
+      <div class="card-content">
+        <div class="info-row">
+          <span class="info-label">Nombre de usuario:</span>
+          <span class="info-value">{{ userName }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Correo electrónico:</span>
+          <span class="info-value">{{ userEmail }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="config-card">
+      <div class="card-header">
+        <span class="material-icons">security</span>
+        <h2>Seguridad</h2>
+      </div>
+      <div class="card-content">
+        <div class="setting-row">
+          <div class="setting-info">
+            <label class="setting-label">Contraseña</label>
+            <p class="setting-description">Cambia tu contraseña de acceso</p>
+          </div>
+          <button class="btn-change-password" (click)="abrirModalPassword()">
+            <span class="material-icons">lock_reset</span>
+            Cambiar Contraseña
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="config-card">
+      <div class="card-header">
+        <span class="material-icons">verified_user</span>
+        <h2>Sesión</h2>
+      </div>
+      <div class="card-content">
+        <!-- Tipo de sesion que maneja el sistema -->
+        <div class="sesion-tipo">
+          <div class="sesion-paso">
+            <span class="material-icons">password</span>
+            <div>
+              <strong>1. Autenticación con contraseña</strong>
+              <p>Entras con correo y contraseña. Supabase la guarda cifrada (bcrypt); nadie puede leerla.</p>
+            </div>
+          </div>
+          <div class="sesion-paso">
+            <span class="material-icons">key</span>
+            <div>
+              <strong>2. Sesión con tokens JWT</strong>
+              <p>Se entrega un <em>access token</em> firmado que dura 1 hora y un <em>refresh token</em> de un solo uso que lo renueva automáticamente. No se usan cookies de sesión en el servidor.</p>
+            </div>
+          </div>
+        </div>
+
+        @if (infoSesion(); as s) {
+          <div class="info-row">
+            <span class="info-label">Método de autenticación:</span>
+            <span class="info-value">{{ s.metodo === 'password' ? 'Contraseña' : s.metodo }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Tipo de sesión:</span>
+            <span class="info-value">Token JWT + refresh token</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Algoritmo de firma del token:</span>
+            <span class="info-value">{{ s.algoritmo }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Inicio de sesión:</span>
+            <span class="info-value">{{ s.ultimoInicio ? (s.ultimoInicio | date: 'dd/MM/yyyy HH:mm:ss') : '—' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Token emitido:</span>
+            <span class="info-value">{{ s.tokenEmitido ? (s.tokenEmitido | date: 'dd/MM/yyyy HH:mm:ss') : '—' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Token vence:</span>
+            <span class="info-value">
+              {{ s.tokenVence ? (s.tokenVence | date: 'HH:mm:ss') : '—' }}
+              <span class="sesion-restante">quedan {{ tiempoRestante() }}</span>
+            </span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Renovación automática:</span>
+            <span class="info-value">{{ s.tieneRefreshToken ? 'Activa (refresh token de un solo uso)' : 'No disponible' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Nivel de autenticación:</span>
+            <span class="info-value">{{ s.nivel === 'aal2' ? '2 factores' : '1 factor (contraseña)' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">ID de sesión:</span>
+            <span class="info-value">{{ s.sesionId }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Dónde se guarda:</span>
+            <span class="info-value">En este navegador; viaja solo por HTTPS</span>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <label class="setting-label">Renovar token</label>
+              <p class="setting-description">Pide un access token nuevo con el refresh token (la app lo hace sola antes de que venza)</p>
+            </div>
+            <button class="btn-renovar" (click)="renovarToken()" [disabled]="renovandoToken()">
+              <span class="material-icons">autorenew</span>
+              {{ renovandoToken() ? 'Renovando...' : 'Renovar ahora' }}
+            </button>
+          </div>
+        }
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <label class="setting-label">Cerrar sesión</label>
+            <p class="setting-description">Revoca el token en el servidor y lo borra de este navegador</p>
+          </div>
+          <button class="btn-logout" (click)="cerrarSesion()">
+            <span class="material-icons">exit_to_app</span>
+            Cerrar Sesión
+          </button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <label class="setting-label">Cerrar sesión en todos los dispositivos</label>
+            <p class="setting-description">Cierra tus sesiones abiertas en cualquier otra computadora o navegador</p>
+          </div>
+          <button class="btn-logout" (click)="cerrarSesionTodos()">
+            <span class="material-icons">devices</span>
+            Cerrar en todos
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  @if (showModalPassword()) {
+    <div class="modal-overlay-centered">
+      <div class="modal-content-password">
+        <div class="modal-header">
+          <h2>Cambiar Contraseña</h2>
+          <button class="close-button" (click)="cerrarModalPassword()" type="button">✕</button>
+        </div>
+
+        <form class="password-form" (ngSubmit)="cambiarPassword()">
+          
+          <div class="mensaje-error" *ngIf="mensajeError">
+            {{ mensajeError }}
+          </div>
+
+          <div class="mensaje-exito" *ngIf="mensajeExito">
+            {{ mensajeExito }}
+          </div>
+
+          <div class="form-group">
+            <label>Contraseña Actual *</label>
+            <div class="password-input-wrapper">
+              <input 
+                [type]="mostrarPasswordActual ? 'text' : 'password'"
+                [(ngModel)]="passwordActual" 
+                name="passwordActual"
+                placeholder="Ingresa tu contraseña actual"
+                required
+                autocomplete="current-password"
+              >
+              <button 
+                type="button" 
+                class="toggle-password" 
+                (click)="togglePasswordActual()"
+              >
+                <span class="material-icons">
+                  {{ mostrarPasswordActual ? 'visibility_off' : 'visibility' }}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Nueva Contraseña *</label>
+            <div class="password-input-wrapper">
+              <input 
+                [type]="mostrarPasswordNueva ? 'text' : 'password'"
+                [(ngModel)]="passwordNueva" 
+                name="passwordNueva"
+                placeholder="Ingresa tu nueva contraseña (mínimo 6 caracteres)"
+                required
+                autocomplete="new-password"
+              >
+              <button 
+                type="button" 
+                class="toggle-password" 
+                (click)="togglePasswordNueva()"
+              >
+                <span class="material-icons">
+                  {{ mostrarPasswordNueva ? 'visibility_off' : 'visibility' }}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Confirmar Nueva Contraseña *</label>
+            <div class="password-input-wrapper">
+              <input 
+                [type]="mostrarPasswordConfirmar ? 'text' : 'password'"
+                [(ngModel)]="passwordConfirmar" 
+                name="passwordConfirmar"
+                placeholder="Confirma tu nueva contraseña"
+                required
+                autocomplete="new-password"
+              >
+              <button 
+                type="button" 
+                class="toggle-password" 
+                (click)="togglePasswordConfirmar()"
+              >
+                <span class="material-icons">
+                  {{ mostrarPasswordConfirmar ? 'visibility_off' : 'visibility' }}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" (click)="cerrarModalPassword()">
+              Cancelar
+            </button>
+            <button type="submit" class="btn-primary" [disabled]="isLoading()">
+              {{ isLoading() ? 'Cambiando...' : 'Cambiar Contraseña' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Modal para editar perfil -->
+  <div class="modal-overlay" *ngIf="showModalEditarPerfil()" (click)="cerrarModalEditarPerfil()">
+    <div class="modal-content-profile" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Editar Perfil</h2>
+        <button class="close-button" (click)="cerrarModalEditarPerfil()">✕</button>
+      </div>
+      <form (ngSubmit)="actualizarPerfil()">
+        <div class="form-group">
+          <label>Nombre de Usuario</label>
+          <input 
+            type="text" 
+            [(ngModel)]="editUserName" 
+            name="editUserName"
+            placeholder="Ingresa tu nombre de usuario"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label>Correo Electrónico</label>
+          <input 
+            type="email" 
+            [(ngModel)]="editUserEmail" 
+            name="editUserEmail"
+            placeholder="Ingresa tu correo electrónico"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label>Contraseña Actual (requerida para cambios)</label>
+          <input 
+            type="password" 
+            [(ngModel)]="editPasswordActual" 
+            name="editPasswordActual"
+            placeholder="Ingresa tu contraseña actual"
+            required
+          >
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" (click)="cerrarModalEditarPerfil()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="isLoading()">
+            {{ isLoading() ? 'Actualizando...' : 'Actualizar Perfil' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

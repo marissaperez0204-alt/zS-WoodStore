@@ -1,0 +1,17 @@
+/* Importar estilos base */
+@import '../products/productos.css';
+
+/* Sobreescribir colores del menú para que coincidan con Shipment Tally */
+.sidebar-menu {
+  background: linear-gradient(180deg, rgba(11,77,160,0.95), rgba(44,120,210,0.95)) !important;
+  box-shadow: 0 10px 30px rgba(11,77,160,0.12) !important;
+}
+
+.menu-header {
+  background: rgba(7,16,38,0.95) !important;
+}
+
+/* Estilos específicos para Shipment Tally Wrapper */
+.content-area {
+  padding: 20px;
+}

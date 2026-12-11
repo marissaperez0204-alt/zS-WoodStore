@@ -1,0 +1,389 @@
+<div class="main-wrapper">
+  <!-- Encabezado -->
+  <div class="top-header">
+    <button class="menu-button" (click)="toggleMenu()">
+      <span class="material-symbols-outlined">dehaze</span>
+    </button>
+    <h1>Proveedores de Materiales</h1>
+    <div class="search-container">
+      <div class="search-box">
+        <span class="search-icon" *ngIf="!busqueda">🔍</span>
+        <input 
+          type="text" 
+          placeholder="Buscar Proveedor" 
+          [(ngModel)]="busqueda"
+          class="search-input"
+        >
+      </div>
+      <button class="filter-button" (click)="toggleFiltro()">
+        <span class="material-icons">filter_list</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menú lateral -->
+  <div class="sidebar-menu" [class.open]="menuAbierto">
+    <div class="menu-header">
+      <h2>Menú</h2>
+      <button class="close-button" (click)="toggleMenu()">✕</button>
+    </div>
+    <nav class="menu-nav">
+      <a routerLink="/main" class="menu-item">
+        <span class="material-icons">inventory_2</span>
+        Stock General
+      </a>
+      <a routerLink="/productos" class="menu-item">
+        <span class="material-icons">shopping_cart</span>
+        Catálogo de Perfiles
+      </a>
+      <a routerLink="/proveedores" class="menu-item active">
+        <span class="material-icons">local_shipping</span>
+        Proveedores de Materiales
+      </a>
+      <a routerLink="/clientes" class="menu-item">
+        <span class="material-icons">people</span>
+        Clientes de Envíos
+      </a>
+      <a routerLink="/cotizaciones" class="menu-item">
+        <span class="material-icons">description</span>
+        Cotizaciones de Envío
+      </a>
+      <a routerLink="/shipment-tally" class="menu-item">
+        <span class="material-icons">inventory</span>
+        Shipment Tally
+      </a>
+      <a routerLink="/historial" class="menu-item">
+        <span class="material-icons">history</span>
+        Historial
+      </a>
+      <a routerLink="/analytics" class="menu-item">
+        <span class="material-icons">analytics</span>
+        Analytics
+      </a>
+      <a routerLink="/auditoria" class="menu-item">
+        <span class="material-icons">policy</span>
+        Auditoría
+      </a>
+      <a routerLink="/documentos" class="menu-item">
+        <span class="material-icons">folder_shared</span>
+        Documentos
+      </a>
+      <a routerLink="/configuracion" class="menu-item">
+        <span class="material-icons">settings</span>
+        Configuración
+      </a>
+      <a routerLink="/login" class="menu-item logout">
+        <span class="material-icons">logout</span>
+        Cerrar Sesión
+      </a>
+    </nav>
+  </div>
+
+  <!-- Overlay del menú -->
+  <div class="menu-overlay" *ngIf="menuAbierto" (click)="toggleMenu()"></div>
+
+  <!-- Menú de filtros -->
+  <div class="filter-menu" *ngIf="mostrarFiltro">
+    <h3>Filtrar por:</h3>
+    <label>
+      <input type="radio" [(ngModel)]="filtroSeleccionado" value="todos" name="filtro">
+      Todos los campos
+    </label>
+    <label>
+      <input type="radio" [(ngModel)]="filtroSeleccionado" value="nombre" name="filtro">
+      Nombre
+    </label>
+    <label>
+      <input type="radio" [(ngModel)]="filtroSeleccionado" value="empresa" name="filtro">
+      Empresa
+    </label>
+    <label>
+      <input type="radio" [(ngModel)]="filtroSeleccionado" value="rfc" name="filtro">
+      RFC
+    </label>
+    <label>
+      <input type="radio" [(ngModel)]="filtroSeleccionado" value="pais" name="filtro">
+      País
+    </label>
+  </div>
+
+  <!-- Contenido principal -->
+  <div class="content-area">
+    <!-- Botón agregar -->
+    <div class="action-bar">
+      <button class="btn-primary" (click)="abrirModalAgregar()">
+        <span class="material-icons">add</span>
+        Agregar Proveedor
+      </button>
+    </div>
+
+    <!-- Indicador de carga -->
+    <div *ngIf="isLoading()" class="loading-indicator">
+      <p>Cargando proveedores...</p>
+    </div>
+
+    <!-- Tabla de proveedores -->
+    <div class="table-container" *ngIf="!isLoading()">
+      <table>
+        <thead>
+          <tr>
+            <th>Empresa</th>
+            <th>Tipo Material</th>
+            <th>Contacto</th>
+            <th>Tiempo Entrega</th>
+            <th>Costo Promedio</th>
+            <th>Calidad</th>
+            <th>Calificación</th>
+            <th>Última Compra</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let proveedor of filtrarProveedores()">
+            <td>{{ proveedor.empresa }}</td>
+            <td>
+              <span class="material-badge">{{ proveedor.tipoMaterial || 'N/A' }}</span>
+            </td>
+            <td>{{ proveedor.contactoCompras || proveedor.nombre }}</td>
+            <td>{{ proveedor.tiempoEntrega || 'N/A' }}</td>
+            <td>${{ proveedor.costoPromedio.toLocaleString('es-MX', {minimumFractionDigits: 2}) || '0.00' }}</td>
+            <td>
+              <span class="calidad-badge" [class]="proveedor.calidad.toLowerCase()">
+                {{ proveedor.calidad || 'N/A' }}
+              </span>
+            </td>
+            <td>
+              <div class="calificacion">
+                <span class="stars">{{ getStars(proveedor.calificacion) }}</span>
+                <small>({{ proveedor.calificacion || 0 }})</small>
+              </div>
+            </td>
+            <td>{{ proveedor.ultimaCompra || 'N/A' }}</td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-edit" (click)="abrirModalEditar(proveedor)" title="Editar">
+                  <span class="material-icons">edit</span>
+                </button>
+                <button class="btn-delete" (click)="confirmarEliminar(proveedor.id)" title="Eliminar">
+                  <span class="material-icons">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filtrarProveedores().length === 0">
+            <td colspan="9" style="text-align: center; padding: 40px; color: white;">
+              No se encontraron proveedores
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL AGREGAR/EDITAR -->
+  @if (showModal()) {
+    <div class="modal-overlay-centered">
+      <div class="modal-content-large">
+        <div class="modal-header">
+          <h2>{{ modoEdicion() ? 'Editar Proveedor' : 'Agregar Proveedor' }}</h2>
+          <button class="close-button" (click)="intentarCerrarModal()" type="button">✕</button>
+        </div>
+
+        <form class="product-form" (ngSubmit)="guardarProveedor()">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nombre *</label>
+              <input 
+                type="text" 
+                [(ngModel)]="proveedorActual.nombre" 
+                name="nombre"
+                placeholder="Ej: Carlos Mendoza"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label>Empresa *</label>
+              <input 
+                type="text" 
+                [(ngModel)]="proveedorActual.empresa" 
+                name="empresa"
+                placeholder="Ej: Maderas del Norte S.A."
+                required
+              >
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Teléfono</label>
+              <input 
+                type="tel" 
+                [(ngModel)]="proveedorActual.telefono" 
+                name="telefono"
+                placeholder="Ej: +52 555 1234"
+              >
+            </div>
+
+            <div class="form-group">
+              <label>E-mail</label>
+              <input 
+                type="email" 
+                [(ngModel)]="proveedorActual.email" 
+                name="email"
+                placeholder="Ej: contacto@maderasdelnorte.com"
+              >
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>RFC</label>
+              <input 
+                type="text" 
+                [(ngModel)]="proveedorActual.rfc" 
+                name="rfc"
+                placeholder="Ej: MDN640815JF1"
+                maxlength="13"
+              >
+            </div>
+
+            <div class="form-group">
+              <label>País</label>
+              <input 
+                type="text" 
+                [(ngModel)]="proveedorActual.pais" 
+                name="pais"
+                placeholder="Ej: México"
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Dirección</label>
+            <textarea 
+              [(ngModel)]="proveedorActual.direccion" 
+              name="direccion"
+              placeholder="Ej: Carretera Nacional #1234, Industrial Maderas"
+              rows="3"
+            ></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tipo Material</label>
+              <input type="text" [(ngModel)]="proveedorActual.tipoMaterial" name="tipoMaterial" placeholder="Ej: Pino, MDF, herrajes">
+            </div>
+
+            <div class="form-group">
+              <label>Tiempo Entrega</label>
+              <input type="text" [(ngModel)]="proveedorActual.tiempoEntrega" name="tiempoEntrega" placeholder="Ej: 5 dias habiles">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Costo Promedio</label>
+              <input type="number" [(ngModel)]="proveedorActual.costoPromedio" name="costoPromedio" min="0" step="0.01">
+            </div>
+
+            <div class="form-group">
+              <label>Calidad</label>
+              <input type="text" [(ngModel)]="proveedorActual.calidad" name="calidad" placeholder="Ej: Alta, media, premium">
+            </div>
+
+            <div class="form-group">
+              <label>Calificacion</label>
+              <input type="number" [(ngModel)]="proveedorActual.calificacion" name="calificacion" min="0" max="5" step="1">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Contacto Compras</label>
+              <input type="text" [(ngModel)]="proveedorActual.contactoCompras" name="contactoCompras">
+            </div>
+
+            <div class="form-group">
+              <label>Telefono Compras</label>
+              <input type="tel" [(ngModel)]="proveedorActual.telefonoCompras" name="telefonoCompras">
+            </div>
+
+            <div class="form-group">
+              <label>Email Compras</label>
+              <input type="email" [(ngModel)]="proveedorActual.emailCompras" name="emailCompras">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Horario Atencion</label>
+              <input type="text" [(ngModel)]="proveedorActual.horarioAtencion" name="horarioAtencion">
+            </div>
+
+            <div class="form-group">
+              <label>Ultima Compra</label>
+              <input type="date" [(ngModel)]="proveedorActual.ultimaCompra" name="ultimaCompra">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Metodos Pago</label>
+            <textarea [(ngModel)]="proveedorActual.metodosPago" name="metodosPago" rows="2"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Requisitos Minimos</label>
+            <textarea [(ngModel)]="proveedorActual.requisitosMinimos" name="requisitosMinimos" rows="2"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Notas</label>
+            <textarea [(ngModel)]="proveedorActual.notas" name="notas" rows="3"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" (click)="intentarCerrarModal()">
+              Cancelar
+            </button>
+            <button type="submit" class="btn-primary" [disabled]="isLoading()">
+              {{ isLoading() ? 'Guardando...' : (modoEdicion() ? 'Actualizar' : 'Guardar') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL CONFIRMAR CERRAR SIN GUARDAR -->
+  @if (showConfirmCloseModal()) {
+    <div class="modal-overlay-centered" style="z-index: 1100;">
+      <div class="modal-content-warning">
+        <div class="modal-icon">⚠️</div>
+        <h3>¿Descartar cambios?</h3>
+        <p>Tienes cambios sin guardar. Si cierras ahora, se perderán todos los datos ingresados.</p>
+        <div class="modal-actions">
+          <button class="btn-secondary" (click)="cancelarCerrar()">Continuar editando</button>
+          <button class="btn-danger" (click)="confirmarCerrarSinGuardar()">Descartar cambios</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL CONFIRMAR ELIMINACIÓN -->
+  @if (showConfirmModal()) {
+    <div class="modal-overlay-centered">
+      <div class="modal-content-warning">
+        <div class="modal-icon">⚠️</div>
+        <h3>Confirmar eliminación</h3>
+        <p>¿Estás seguro de que deseas eliminar este proveedor? Esta acción no se puede deshacer.</p>
+        <div class="modal-actions">
+          <button class="btn-secondary" (click)="cancelarEliminar()">Cancelar</button>
+          <button class="btn-danger" (click)="eliminarProveedor()" [disabled]="isLoading()">
+            {{ isLoading() ? 'Eliminando...' : 'Eliminar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

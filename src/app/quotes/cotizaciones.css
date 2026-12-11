@@ -1,0 +1,898 @@
+/* Importar estilos base */
+@import '../products/productos.css';
+
+/* Sobreescribir colores del menú para que coincidan con Shipment Tally */
+.sidebar-menu {
+  background: linear-gradient(180deg, rgba(11,77,160,0.95), rgba(44,120,210,0.95)) !important;
+  box-shadow: 0 10px 30px rgba(11,77,160,0.12) !important;
+}
+
+.menu-header {
+  background: rgba(7,16,38,0.95) !important;
+}
+
+/* Estilos específicos para cotizaciones */
+
+.cotizacion-nueva {
+  padding: 20px;
+  overflow-y: auto;
+  max-height: calc(100vh - 80px);
+}
+
+.cotizacion-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-top: 20px;
+  padding-bottom: 40px;
+}
+
+/* Paneles */
+.panel-seleccion,
+.panel-carrito {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Cards de sección */
+.seccion-card {
+  background: rgba(30, 41, 59, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+}
+
+.seccion-card h3 {
+  color: white; /* Por defecto (Oscuro) */
+  font-size: 20px;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid rgba(52, 152, 219, 0.5);
+}
+
+/* Select personalizado */
+.select-cliente,
+.select-producto {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 8px;
+  background: rgba(51, 65, 85, 0.8);
+  backdrop-filter: blur(10px);
+  color: white;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  height: 48px;
+  box-sizing: border-box;
+}
+
+.select-cliente option,
+.select-producto option {
+  background: #1e293b;
+  color: white;
+  padding: 10px;
+  border: none;
+}
+
+.select-cliente:focus,
+.select-producto:focus {
+  background: rgba(71, 85, 105, 0.9);
+  border-color: rgba(52, 152, 219, 0.6);
+  box-shadow: 0 0 15px rgba(52, 152, 219, 0.3);
+}
+
+/* Info del cliente */
+.cliente-info {
+  margin-top: 20px;
+  padding: 15px;
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: 8px;
+  border-left: 4px solid #3b82f6;
+}
+
+.cliente-info p {
+  color: white;
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.cliente-info strong {
+  color: #5dade2;
+}
+
+/* Formulario agregar producto */
+.agregar-producto-form {
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.form-group label {
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  height: 18px;
+}
+
+.cantidad-group {
+  width: 120px;
+  flex: 0 0 120px;
+}
+
+.input-cantidad {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 8px;
+  background: rgba(51, 65, 85, 0.8);
+  backdrop-filter: blur(10px);
+  color: white;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.3s ease;
+  height: 48px;
+  box-sizing: border-box;
+}
+
+/* Prueba de git */
+.input-cantidad:focus {
+  background: rgba(71, 85, 105, 0.9);
+  border-color: rgba(52, 152, 219, 0.6);
+  box-shadow: 0 0 15px rgba(52, 152, 219, 0.3);
+}
+
+.btn-agregar-wrapper {
+  display: flex;
+  align-items: flex-end;
+  margin-top: 34px; /* Ajuste para alinear con los inputs */
+}
+
+.btn-agregar-producto {
+  background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+  white-space: nowrap;
+  height: 48px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-agregar-producto:hover {
+  background: linear-gradient(135deg, #229954 0%, #1e8449 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+}
+
+.btn-agregar-producto .material-icons {
+  font-size: 20px;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.15); /* blanco transparente */
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-secondary .material-icons {
+  font-size: 20px;
+  vertical-align: middle;
+}
+
+/* Carrito */
+.carrito-card {
+  min-height: 500px;
+  display: flex;
+  flex-direction: column;
+}
+
+.carrito-vacio {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.5);
+  gap: 15px;
+}
+
+.carrito-vacio .material-icons {
+  font-size: 80px;
+}
+
+.carrito-vacio p {
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.carrito-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+/* Scrollbar personalizado */
+.carrito-lista::-webkit-scrollbar {
+  width: 8px;
+}
+
+.carrito-lista::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+.carrito-lista::-webkit-scrollbar-thumb {
+  background: rgba(52, 152, 219, 0.5);
+  border-radius: 10px;
+}
+
+.carrito-lista::-webkit-scrollbar-thumb:hover {
+  background: rgba(52, 152, 219, 0.7);
+}
+
+/* Item del carrito */
+.carrito-item {
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 10px;
+  padding: 15px;
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 15px;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+
+.carrito-item:hover {
+  background: rgba(51, 65, 85, 0.9);
+  transform: translateX(5px);
+  border-color: rgba(148, 163, 184, 0.4);
+}
+
+.item-info h4 {
+  color: white;
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+
+.item-detalles {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 5px 0;
+}
+
+.item-precio {
+  color: #5dade2;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 5px;
+}
+
+.item-cantidad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.item-cantidad label {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 12px;
+}
+
+.item-cantidad input {
+  width: 60px;
+  padding: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 5px;
+  background: rgba(51, 65, 85, 0.8);
+  color: white;
+  text-align: center;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.3s ease;
+  font-weight: 600;
+}
+
+.item-subtotal {
+  text-align: right;
+}
+
+.subtotal-label {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.subtotal-valor {
+  color: #27ae60;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.btn-eliminar-item {
+  background: rgba(231, 76, 60, 0.2);
+  border: none;
+  border-radius: 5px;
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.btn-eliminar-item:hover {
+  background: rgba(231, 76, 60, 0.4);
+  transform: scale(1.1);
+}
+
+.btn-eliminar-item .material-icons {
+  color: #e74c3c;
+  font-size: 20px;
+}
+
+/* Total del carrito */
+.carrito-total {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  background: rgba(52, 152, 219, 0.2);
+  border-radius: 10px;
+}
+
+.total-label {
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.total-valor {
+  color: #27ae60;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* Botón generar cotización */
+.btn-generar-cotizacion {
+  width: 100%;
+  margin-top: 20px;
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+  color: white;
+  border: none;
+  padding: 15px;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.3s ease;
+  box-shadow: 0 5px 20px rgba(52, 152, 219, 0.4);
+}
+
+.btn-generar-cotizacion:hover:not(:disabled) {
+  background: linear-gradient(135deg, #2980b9 0%, #21618c 100%);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(52, 152, 219, 0.5);
+}
+
+.btn-generar-cotizacion:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-generar-cotizacion .material-icons {
+  font-size: 24px;
+}
+
+/* Badge de estado */
+.estado-badge {
+  padding: 5px 12px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  display: inline-block;
+}
+
+.estado-badge.pendiente {
+  background: rgba(241, 196, 15, 0.3);
+  color: #f1c40f;
+  border: 1px solid #f1c40f;
+}
+
+.estado-badge.aceptada {
+  background: rgba(39, 174, 96, 0.3);
+  color: #27ae60;
+  border: 1px solid #27ae60;
+}
+
+.estado-badge.rechazada {
+  background: rgba(231, 76, 60, 0.3);
+  color: #e74c3c;
+  border: 1px solid #e74c3c;
+}
+
+/* Botones de acción */
+.btn-view {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #3498db;
+}
+
+.btn-view:hover {
+  background: rgba(52, 152, 219, 0.2);
+}
+
+.btn-edit {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f39c12;
+}
+
+.btn-edit:hover {
+  background: rgba(243, 156, 18, 0.2);
+}
+
+/* Mensaje vacío en tabla */
+.empty-message {
+  text-align: center;
+  padding: 40px;
+  color: white;
+}
+
+/* Modal detalle */
+.modal-detalle .detalle-content {
+  padding: 30px;
+}
+
+.detalle-seccion {
+  margin-bottom: 30px;
+}
+
+.detalle-seccion h3 {
+  color: white;
+  font-size: 20px;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid rgba(52, 152, 219, 0.5);
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.info-label {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.info-valor {
+  color: white;
+  font-size: 15px;
+}
+
+/* Tabla de detalle */
+.tabla-detalle {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.tabla-detalle thead {
+  background: rgba(10, 35, 66, 0.9);
+}
+
+.tabla-detalle th,
+.tabla-detalle td {
+  padding: 12px;
+  text-align: left;
+  color: white;
+  font-size: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.tabla-detalle tbody tr {
+  background: rgba(100, 149, 237, 0.3);
+}
+
+.tabla-detalle tbody tr:hover {
+  background: rgba(100, 149, 237, 0.5);
+}
+
+.tabla-detalle tfoot {
+  background: rgba(52, 152, 219, 0.3);
+  font-weight: 700;
+}
+
+.tabla-detalle tfoot .total-label {
+  text-align: right;
+  font-size: 16px;
+}
+
+.tabla-detalle tfoot .total-valor {
+  color: #27ae60;
+  font-size: 18px;
+}
+
+.detalle-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Modal cambiar estado */
+.modal-content-estado {
+  background: linear-gradient(135deg, #1a4d7a 0%, #0a2342 100%);
+  border-radius: 15px;
+  padding: 0;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  color: white;
+}
+
+.modal-content-estado .modal-header {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 20px 25px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 15px 15px 0 0;
+}
+
+.modal-content-estado .modal-header h3 {
+  color: white;
+  font-size: 20px;
+  margin: 0;
+}
+
+.modal-content-estado .modal-body {
+  padding: 30px 25px;
+}
+
+.modal-subtitle {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.estado-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.estado-opcion {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  background: rgba(30, 41, 59, 0.8);
+  border: 2px solid rgba(148, 163, 184, 0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.estado-opcion:hover {
+  background: rgba(51, 65, 85, 0.9);
+  border-color: rgba(148, 163, 184, 0.4);
+}
+
+.estado-opcion.selected {
+  border-color: #3498db;
+  background: rgba(52, 152, 219, 0.2);
+}
+
+.estado-opcion input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.estado-opcion .estado-badge {
+  font-size: 14px;
+  padding: 8px 16px;
+}
+
+.modal-content-estado .modal-actions {
+  padding: 20px 25px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  .cotizacion-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-carrito {
+    order: 2;
+  }
+}
+
+@media (max-width: 768px) {
+  .agregar-producto-form {
+    grid-template-columns: 1fr;
+  }
+
+  .cantidad-group {
+    width: 100%;
+  }
+
+  .carrito-item {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .item-cantidad,
+  .item-subtotal {
+    text-align: left;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tabla-detalle {
+    font-size: 11px;
+  }
+
+  .tabla-detalle th,
+  .tabla-detalle td {
+    padding: 8px;
+  }
+}
+
+/* Estilos de impresión */
+@media print {
+  .top-header,
+  .sidebar-menu,
+  .action-bar,
+  .modal-header,
+  .detalle-acciones {
+    display: none !important;
+  }
+
+  .modal-overlay-centered {
+    position: static;
+    background: white;
+  }
+
+  .modal-content-large {
+    box-shadow: none;
+    max-width: 100%;
+  }
+
+  .detalle-content {
+    color: black;
+  }
+
+  .tabla-detalle th,
+  .tabla-detalle td {
+    color: black;
+    border-color: black;
+  }
+}
+
+/* =============================================
+   TEMA CLARO (LIGHT MODE)
+   Sobrescribe los colores blancos por oscuros
+   =============================================
+*/
+
+body[data-theme="light"] .seccion-card {
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+body[data-theme="light"] .seccion-card h3 {
+  color: #2c3e50; /* Título oscuro */
+}
+
+body[data-theme="light"] .form-group label,
+body[data-theme="light"] .item-cantidad label {
+  color: #2c3e50; /* Label oscuro */
+}
+
+/* Inputs y Selects en modo claro */
+body[data-theme="light"] .select-cliente,
+body[data-theme="light"] .select-producto,
+body[data-theme="light"] .input-cantidad,
+body[data-theme="light"] .input-cantidad-small {
+  background: rgba(0, 0, 0, 0.05); /* Fondo gris muy suave */
+  color: #2c3e50; /* Texto oscuro */
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+body[data-theme="light"] .select-cliente option,
+body[data-theme="light"] .select-producto option {
+  background: white;
+  color: #2c3e50;
+}
+
+/* Información del Cliente (Caja Azul) */
+body[data-theme="light"] .cliente-info {
+  background: rgba(52, 152, 219, 0.1);
+}
+
+body[data-theme="light"] .cliente-info p {
+  color: #2c3e50;
+}
+
+body[data-theme="light"] .cliente-info strong {
+  color: #2980b9; /* Azul más oscuro */
+}
+
+/* Carrito y Textos Varios */
+body[data-theme="light"] .carrito-vacio p,
+body[data-theme="light"] .carrito-vacio .material-icons {
+  color: rgba(0, 0, 0, 0.3);
+}
+
+body[data-theme="light"] .item-info h4 {
+  color: #2c3e50;
+}
+
+body[data-theme="light"] .item-detalles,
+body[data-theme="light"] .subtotal-label {
+  color: #7f8c8d; /* Gris medio */
+}
+
+body[data-theme="light"] .total-label {
+  color: #2c3e50;
+}
+
+body[data-theme="light"] .empty-message {
+  color: #7f8c8d;
+}
+
+/* Scrollbar en modo claro */
+body[data-theme="light"] .carrito-lista::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* Botón secundario (Volver) */
+body[data-theme="light"] .btn-secondary {
+  background: rgba(0, 0, 0, 0.05);
+  color: #2c3e50;
+}
+
+body[data-theme="light"] .btn-secondary:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* Item del carrito (fondo) */
+body[data-theme="light"] .carrito-item {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+body[data-theme="light"] .carrito-item:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* Estilos específicos para Cotizaciones de Envío */
+.mill-order {
+  background: var(--accent);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-block;
+  font-family: 'Courier New', monospace;
+}
+
+.total-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.total-amount {
+  font-weight: 700;
+  color: #3498db;
+  font-size: 1rem;
+}
+
+.total-detail {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.7rem;
+  font-family: 'Courier New', monospace;
+}
+
+/* Resaltar columnas específicas */
+td:nth-child(2) {
+  font-family: 'Courier New', monospace;
+  background: rgba(52, 152, 219, 0.1);
+  padding: 8px;
+  border-radius: 4px;
+}
+
+td:nth-child(4),
+td:nth-child(5),
+td:nth-child(6) {
+  font-family: 'Courier New', monospace;
+  background: rgba(52, 152, 219, 0.05);
+  padding: 6px;
+  border-radius: 4px;
+}

@@ -1,0 +1,11 @@
+# Durante mantenimientos del cluster, siempre queda al menos 1 copia de la app funcionando.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: woodstore
+  namespace: woodstore
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: woodstore

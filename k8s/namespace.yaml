@@ -1,0 +1,10 @@
+# Espacio aislado para WoodStore. "restricted" = Kubernetes rechaza contenedores inseguros
+# (root, privilegiados, etc.) en este namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: woodstore
+  labels:
+    app.kubernetes.io/part-of: woodstore
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest

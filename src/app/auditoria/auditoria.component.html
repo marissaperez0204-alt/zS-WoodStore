@@ -1,0 +1,277 @@
+<div class="main-wrapper">
+  <!-- Encabezado -->
+  <div class="top-header">
+    <button class="menu-button" (click)="toggleMenu()">
+      <span class="material-symbols-outlined">dehaze</span>
+    </button>
+    <h1>Auditoría de movimientos</h1>
+  </div>
+
+  <!-- Menú lateral -->
+  <div class="sidebar-menu" [class.open]="menuAbierto">
+    <div class="menu-header">
+      <h2>Menú</h2>
+      <button class="close-button" (click)="toggleMenu()">✕</button>
+    </div>
+    <nav class="menu-nav">
+      <a routerLink="/main" class="menu-item">
+        <span class="material-icons">inventory_2</span>
+        Stock General
+      </a>
+      <a routerLink="/productos" class="menu-item">
+        <span class="material-icons">shopping_cart</span>
+        Catálogo de Perfiles
+      </a>
+      <a routerLink="/proveedores" class="menu-item">
+        <span class="material-icons">local_shipping</span>
+        Proveedores de Materiales
+      </a>
+      <a routerLink="/clientes" class="menu-item">
+        <span class="material-icons">people</span>
+        Clientes de Envíos
+      </a>
+      <a routerLink="/cotizaciones" class="menu-item">
+        <span class="material-icons">description</span>
+        Cotizaciones de Envío
+      </a>
+      <a routerLink="/shipment-tally" class="menu-item">
+        <span class="material-icons">inventory</span>
+        Shipment Tally
+      </a>
+      <a routerLink="/historial" class="menu-item">
+        <span class="material-icons">history</span>
+        Historial
+      </a>
+      <a routerLink="/analytics" class="menu-item">
+        <span class="material-icons">analytics</span>
+        Analytics
+      </a>
+      <a routerLink="/auditoria" class="menu-item active">
+        <span class="material-icons">policy</span>
+        Auditoría
+      </a>
+      <a routerLink="/documentos" class="menu-item">
+        <span class="material-icons">folder_shared</span>
+        Documentos
+      </a>
+      <a routerLink="/configuracion" class="menu-item">
+        <span class="material-icons">settings</span>
+        Configuración
+      </a>
+      <a routerLink="/login" class="menu-item logout">
+        <span class="material-icons">logout</span>
+        Cerrar Sesión
+      </a>
+    </nav>
+  </div>
+
+  <!-- Overlay del menú -->
+  <div class="menu-overlay" *ngIf="menuAbierto" (click)="toggleMenu()"></div>
+
+  <!-- Contenido principal -->
+  <div class="content-area auditoria">
+    <!-- Cuentas con intentos fallidos / bloqueadas -->
+    @if (intentos()?.length && !sesion()) {
+      <div class="aud-bloqueos">
+        <div class="aud-bloqueos-titulo">
+          <span class="material-icons">lock</span>
+          Intentos fallidos de inicio de sesión
+          <button type="button" class="btn-secondary" (click)="cargarIntentos()" title="Actualizar">
+            <span class="material-icons">refresh</span>
+          </button>
+        </div>
+        <table class="aud-tabla-bloqueos">
+          <thead>
+            <tr>
+              <th>Cuenta</th>
+              <th>Intentos fallidos</th>
+              <th>Último intento</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (i of intentos(); track i.email) {
+              <tr [class.bloqueada]="estaBloqueada(i)">
+                <td class="aud-usuario">{{ i.email }}</td>
+                <td>{{ i.fallidos }}</td>
+                <td>{{ i.ultimo_fallo ? (i.ultimo_fallo | date: 'dd/MM/yyyy HH:mm:ss') : '—' }}</td>
+                <td>
+                  @if (estaBloqueada(i)) {
+                    <span class="aud-accion eliminar">Bloqueada hasta {{ i.bloqueado_hasta | date: 'HH:mm' }}</span>
+                  } @else {
+                    <span class="aud-accion modificar">Con intentos fallidos</span>
+                  }
+                </td>
+                <td>
+                  <button type="button" class="btn-secondary" (click)="desbloquear(i)" [disabled]="desbloqueando() === i.email">
+                    <span class="material-icons">lock_open</span>
+                    {{ estaBloqueada(i) ? 'Desbloquear' : 'Reiniciar' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <!-- Filtros -->
+    @if (!sesion()) {
+      <form class="aud-filtros" (ngSubmit)="buscar()">
+        <label>
+          Usuario (correo)
+          <input type="text" name="email" [(ngModel)]="filtros.email" placeholder="ej. ventas@" maxlength="100">
+        </label>
+        <label>
+          Acción
+          <select name="accion" [(ngModel)]="filtros.accion">
+            <option value="">Todas</option>
+            @for (a of acciones; track a[0]) {
+              <option [value]="a[0]">{{ a[1] }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Sección
+          <select name="tabla" [(ngModel)]="filtros.tabla">
+            <option value="">Todas</option>
+            @for (s of secciones; track s[0]) {
+              <option [value]="s[0]">{{ s[1] }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Desde
+          <input type="date" name="desde" [(ngModel)]="filtros.desde">
+        </label>
+        <label>
+          Hasta
+          <input type="date" name="hasta" [(ngModel)]="filtros.hasta">
+        </label>
+        <div class="aud-botones">
+          <button type="submit" class="btn-primary" [disabled]="cargando()">
+            <span class="material-icons">search</span> Buscar
+          </button>
+          <button type="button" class="btn-secondary" (click)="limpiar()">Limpiar</button>
+          <button type="button" class="btn-secondary" (click)="exportarCsv()" [disabled]="!eventos().length">
+            <span class="material-icons">download</span> CSV
+          </button>
+        </div>
+      </form>
+    } @else {
+      <div class="aud-sesion">
+        <span class="material-icons">person_search</span>
+        <span>
+          Movimientos de <strong>{{ sesion()!.email }}</strong> desde que inició sesión el
+          <strong>{{ sesion()!.desde | date: 'dd/MM/yyyy HH:mm:ss' }}</strong>
+          @if (sesion()!.hasta) {
+            hasta su siguiente inicio de sesión ({{ sesion()!.hasta | date: 'dd/MM/yyyy HH:mm' }})
+          } @else {
+            hasta ahora
+          }
+        </span>
+        <button class="btn-secondary" (click)="salirDeSesion()">Ver todo</button>
+        <button class="btn-secondary" (click)="exportarCsv()" [disabled]="!eventos().length">CSV</button>
+      </div>
+    }
+
+    @if (error()) {
+      <div class="aud-error">{{ error() }}</div>
+    }
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha y hora</th>
+            <th>Usuario</th>
+            <th>Acción</th>
+            <th>Sección</th>
+            <th>Registro</th>
+            <th>Cambios</th>
+            <th>Detalle</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of eventos(); track e.id) {
+            <tr [class.fila-sesion]="e.accion === 'INICIO_SESION'">
+              <td class="aud-fecha">{{ e.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+              <td>
+                <div class="aud-usuario">{{ e.usuario_email || '—' }}</div>
+                @if (e.rol) { <div class="aud-rol">{{ e.rol }}</div> }
+              </td>
+              <td><span class="aud-accion" [ngClass]="claseAccion(e.accion)">{{ nombreAccion(e.accion) }}</span></td>
+              <td>{{ nombreSeccion(e.tabla) }}</td>
+              <td class="aud-registro">{{ e.descripcion || e.registro_id || '—' }}</td>
+              <td class="aud-campos">{{ e.campos_cambiados?.join(', ') || '—' }}</td>
+              <td>
+                <div class="action-buttons">
+                  @if (e.accion === 'INICIO_SESION') {
+                    <button class="btn-edit" (click)="verSesion(e)" title="Ver todo lo que hizo en esta sesión">
+                      <span class="material-icons">timeline</span>
+                    </button>
+                  }
+                  @if (tieneDetalle(e)) {
+                    <button class="btn-edit" (click)="verDetalle(e)" title="Ver datos antes y después">
+                      <span class="material-icons">visibility</span>
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+          @if (!eventos().length && !cargando()) {
+            <tr>
+              <td colspan="7" class="aud-vacio">No hay movimientos con esos filtros.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="aud-pie">
+      @if (cargando()) {
+        <span>Cargando...</span>
+      } @else if (hayMas()) {
+        <button class="btn-primary" (click)="cargarMas()">Cargar más</button>
+      }
+      <span class="aud-total">{{ eventos().length }} movimiento(s) mostrados</span>
+    </div>
+  </div>
+
+  <!-- MODAL DETALLE -->
+  @if (detalle(); as d) {
+    <div class="modal-overlay-centered" (click)="cerrarDetalle()">
+      <div class="modal-content-large aud-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>{{ nombreAccion(d.accion) }} · {{ nombreSeccion(d.tabla) }}</h2>
+          <button class="close-button" (click)="cerrarDetalle()">✕</button>
+        </div>
+        <p class="aud-modal-info">
+          {{ d.fecha | date: 'dd/MM/yyyy HH:mm:ss' }} — {{ d.usuario_email || 'sistema' }}
+          @if (d.rol) { ({{ d.rol }}) }
+          <br>{{ d.descripcion || d.registro_id }}
+        </p>
+        <table class="aud-tabla-detalle">
+          <thead>
+            <tr>
+              <th>Campo</th>
+              <th>Antes</th>
+              <th>Después</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of filasDetalle(); track f.campo) {
+              <tr>
+                <td class="aud-campo">{{ f.campo }}</td>
+                <td class="aud-antes">{{ f.antes }}</td>
+                <td class="aud-despues">{{ f.despues }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

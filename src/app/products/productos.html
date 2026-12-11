@@ -1,0 +1,463 @@
+<div class="main-wrapper">
+  <!-- Encabezado -->
+  <div class="top-header">
+    <button class="menu-button" (click)="toggleMenu()">
+      <span class="material-symbols-outlined">dehaze</span>
+    </button>
+    <h1>Catálogo de Perfiles</h1>
+    <div class="search-container">
+      <div class="search-box">
+        <span class="search-icon" *ngIf="!busqueda">🔍</span>
+        <input 
+          type="text" 
+          placeholder="Buscar Producto" 
+          [(ngModel)]="busqueda"
+          class="search-input"
+        >
+      </div>
+      <button class="filter-button" (click)="toggleFiltro()">
+        <span class="material-icons">filter_list</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menú lateral -->
+  <div class="sidebar-menu" [class.open]="menuAbierto">
+    <div class="menu-header">
+      <h2>Menú</h2>
+      <button class="close-button" (click)="toggleMenu()">✕</button>
+    </div>
+    <nav class="menu-nav">
+  <a routerLink="/main" class="menu-item">
+    <span class="material-icons">inventory_2</span>
+    Stock General
+  </a>
+  <a routerLink="/productos" class="menu-item active">
+    <span class="material-icons">shopping_cart</span>
+    Catálogo de Perfiles
+  </a>
+  <a routerLink="/proveedores" class="menu-item">
+    <span class="material-icons">local_shipping</span>
+    Proveedores de Materiales
+  </a>
+  <a routerLink="/clientes" class="menu-item">
+    <span class="material-icons">people</span>
+    Clientes de Envíos
+  </a>
+  <a routerLink="/cotizaciones" class="menu-item">
+    <span class="material-icons">description</span>
+    Cotizaciones de Envío
+  </a>
+  <a routerLink="/shipment-tally" class="menu-item">
+    <span class="material-icons">inventory</span>
+    Shipment Tally
+  </a>
+  <a routerLink="/historial" class="menu-item">
+    <span class="material-icons">history</span>
+    Historial
+  </a>
+  <a routerLink="/analytics" class="menu-item">
+    <span class="material-icons">analytics</span>
+    Analytics
+  </a>
+  <a routerLink="/auditoria" class="menu-item">
+    <span class="material-icons">policy</span>
+    Auditoría
+  </a>
+  <a routerLink="/documentos" class="menu-item">
+    <span class="material-icons">folder_shared</span>
+    Documentos
+  </a>
+  <a routerLink="/configuracion" class="menu-item">
+    <span class="material-icons">settings</span>
+    Configuración
+  </a>
+  <a routerLink="/login" class="menu-item logout">
+    <span class="material-icons">logout</span>
+    Cerrar Sesión
+  </a>
+</nav>
+  </div>
+
+  <!-- Overlay del menú -->
+  <div class="menu-overlay" *ngIf="menuAbierto" (click)="toggleMenu()"></div>
+
+  <!-- Menú de filtros -->
+  <div class="filter-menu" *ngIf="mostrarFiltro">
+    <h3>Filtrar por:</h3>
+    <label>
+      <input type="radio" [(ngModel)]="filtroSeleccionado" value="todos" name="filtro">
+      Todos los campos
+    </label>
+    <label>
+      <input type="radio" [(ngModel)]="filtroSeleccionado" value="codigo" name="filtro">
+      Código de Barras
+    </label>
+    <label>
+      <input type="radio" [(ngModel)]="filtroSeleccionado" value="nombre" name="filtro">
+      Nombre del Producto
+    </label>
+    <label>
+      <input type="radio" [(ngModel)]="filtroSeleccionado" value="proveedor" name="filtro">
+      Proveedor
+    </label>
+  </div>
+
+  <!-- Contenido principal -->
+  <div class="content-area">
+    <!-- Botón agregar -->
+    <div class="action-bar">
+      <button class="btn-primary" (click)="abrirModalAgregar()">
+        <span class="material-icons">add</span>
+        Agregar Producto
+      </button>
+    </div>
+
+    <!-- Indicador de carga -->
+    <div *ngIf="isLoading()" class="loading-indicator">
+      <p>Cargando productos...</p>
+    </div>
+
+    <!-- Tabla de productos -->
+    <div class="table-container" *ngIf="!isLoading()">
+      <div class="table-wrapper">
+        <table>
+        <thead>
+          <tr>
+            <th>Imagen</th>
+            <th>Código</th>
+            <th>Nombre del Perfil</th>
+            <th>Tipo</th>
+            <th>Dimensiones</th>
+            <th>Material</th>
+            <th>Precio/Pie</th>
+            <th>Precio/Bundle</th>
+            <th>Stock</th>
+            <th>Disponible</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let producto of filtrarProductos()">
+            <td>
+              <img 
+                [src]="producto.imagen || getDefaultImage()" 
+                alt="Producto"
+                class="product-image"
+                (error)="handleImageError($event)"
+              >
+            </td>
+            <td>{{ producto.codigo }}</td>
+            <td>{{ producto.nombre }}</td>
+            <td>{{ producto.tipoPerfil || 'N/A' }}</td>
+            <td>{{ producto.dimensiones || 'N/A' }}</td>
+            <td>{{ producto.material || 'N/A' }}</td>
+            <td>${{ producto.precioPorPie.toLocaleString('es-MX', {minimumFractionDigits: 2}) || '0.00' }}</td>
+            <td>${{ producto.precioPorBundle.toLocaleString('es-MX', {minimumFractionDigits: 2}) || '0.00' }}</td>
+            <td>{{ producto.stock }}</td>
+            <td>
+              <span class="disponible-badge" [class.disponible]="producto.disponible" [class.no-disponible]="!producto.disponible">
+                {{ producto.disponible ? '✓ Sí' : '✗ No' }}
+              </span>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-edit" (click)="abrirModalEditar(producto)" title="Editar">
+                  <span class="material-icons">edit</span>
+                </button>
+                <button class="btn-delete" (click)="confirmarEliminar(producto.id)" title="Eliminar">
+                  <span class="material-icons">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filtrarProductos().length === 0">
+            <td colspan="11" style="text-align: center; padding: 40px; color: white;">
+              No se encontraron productos
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+   </div> 
+  </div>
+
+  <!-- MODAL AGREGAR/EDITAR -->
+  @if (showModal()) {
+    <div class="modal-overlay-centered">
+      <div class="modal-content-large">
+        <div class="modal-header">
+          <h2>{{ modoEdicion() ? 'Editar Producto' : 'Agregar Producto' }}</h2>
+          <button class="close-button" (click)="intentarCerrarModal()" type="button">✕</button>
+        </div>
+
+        <form class="product-form" (ngSubmit)="guardarProducto()">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nombre *</label>
+              <input 
+                type="text" 
+                [(ngModel)]="productoActual.nombre" 
+                name="nombre"
+                placeholder="Ej: Moldura MDF Clásica"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label>Código *</label>
+              <input 
+                type="text" 
+                [(ngModel)]="productoActual.codigo" 
+                name="codigo"
+                placeholder="Ej: WOOD-001"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Características</label>
+            <textarea 
+              [(ngModel)]="productoActual.caracteristicas" 
+              name="caracteristicas"
+              placeholder="Ej: Moldura de MDF 4cm, acabado barnizado, color caoba"
+              rows="3"
+            ></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Precio *</label>
+              <input 
+                type="number" 
+                [(ngModel)]="productoActual.precio" 
+                name="precio"
+                placeholder="0.00"
+                min="0"
+                step="0.01"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label>Stock *</label>
+              <input 
+                type="number" 
+                [(ngModel)]="productoActual.stock" 
+                name="stock"
+                placeholder="0"
+                min="0"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Proveedor</label>
+            <input 
+              type="text" 
+              [(ngModel)]="productoActual.proveedor" 
+              name="proveedor"
+              placeholder="Ej: Maderas Premium S.A."
+            >
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tipo de Perfil</label>
+              <input
+                type="text"
+                [(ngModel)]="productoActual.tipoPerfil"
+                name="tipoPerfil"
+                placeholder="Ej: Moldura, barrote, marco"
+              >
+            </div>
+
+            <div class="form-group">
+              <label>Dimensiones</label>
+              <input
+                type="text"
+                [(ngModel)]="productoActual.dimensiones"
+                name="dimensiones"
+                placeholder="Ej: 1x6x12"
+              >
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Material</label>
+              <input
+                type="text"
+                [(ngModel)]="productoActual.material"
+                name="material"
+                placeholder="Ej: Pino, roble, MDF"
+              >
+            </div>
+
+            <div class="form-group">
+              <label>Categoria</label>
+              <input
+                type="text"
+                [(ngModel)]="productoActual.categoria"
+                name="categoria"
+                placeholder="Ej: Interior, exterior, empaque"
+              >
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Peso por Pie</label>
+              <input
+                type="number"
+                [(ngModel)]="productoActual.pesoPorPie"
+                name="pesoPorPie"
+                min="0"
+                step="0.01"
+              >
+            </div>
+
+            <div class="form-group">
+              <label>Precio por Pie</label>
+              <input
+                type="number"
+                [(ngModel)]="productoActual.precioPorPie"
+                name="precioPorPie"
+                min="0"
+                step="0.01"
+              >
+            </div>
+
+            <div class="form-group">
+              <label>Precio por Bundle</label>
+              <input
+                type="number"
+                [(ngModel)]="productoActual.precioPorBundle"
+                name="precioPorBundle"
+                min="0"
+                step="0.01"
+              >
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Codigo Interno</label>
+              <input
+                type="text"
+                [(ngModel)]="productoActual.codigoInterno"
+                name="codigoInterno"
+                placeholder="Ej: INT-001"
+              >
+            </div>
+
+            <div class="form-group">
+              <label>Disponible</label>
+              <select [(ngModel)]="productoActual.disponible" name="disponible">
+                <option [ngValue]="true">Si</option>
+                <option [ngValue]="false">No</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Especificaciones</label>
+            <textarea
+              [(ngModel)]="productoActual.especificaciones"
+              name="especificaciones"
+              placeholder="Notas tecnicas, acabado, certificaciones o instrucciones"
+              rows="3"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Imagen del Producto</label>
+            <div class="image-option-selector">
+              <label class="radio-option">
+                <input 
+                  type="radio" 
+                  [(ngModel)]="opcionImagen" 
+                  value="url" 
+                  name="opcionImagen"
+                >
+                URL de imagen
+              </label>
+              <label class="radio-option">
+                <input 
+                  type="radio" 
+                  [(ngModel)]="opcionImagen" 
+                  value="archivo" 
+                  name="opcionImagen"
+                >
+                Subir archivo
+              </label>
+            </div>
+
+            <input 
+              *ngIf="opcionImagen === 'url'"
+              type="url" 
+              [(ngModel)]="productoActual.imagen" 
+              name="imagenUrl"
+              placeholder="https://woodstore.com/imagen-producto.jpg"
+            >
+
+            <input 
+              *ngIf="opcionImagen === 'archivo'"
+              type="file" 
+              accept="image/*"
+              (change)="onImagenArchivoSeleccionado($event)"
+              class="file-input"
+            >
+
+            <div *ngIf="productoActual.imagen" class="image-preview">
+              <img [src]="productoActual.imagen" alt="Vista previa">
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" (click)="intentarCerrarModal()">
+              Cancelar
+            </button>
+            <button type="submit" class="btn-primary" [disabled]="isLoading()">
+              {{ isLoading() ? 'Guardando...' : (modoEdicion() ? 'Actualizar' : 'Guardar') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL CONFIRMAR CERRAR SIN GUARDAR -->
+  @if (showConfirmCloseModal()) {
+    <div class="modal-overlay-centered" style="z-index: 1100;">
+      <div class="modal-content-warning">
+        <div class="modal-icon">⚠️</div>
+        <h3>¿Descartar cambios?</h3>
+        <p>Tienes cambios sin guardar. Si cierras ahora, se perderán todos los datos ingresados.</p>
+        <div class="modal-actions">
+          <button class="btn-secondary" (click)="cancelarCerrar()">Continuar editando</button>
+          <button class="btn-danger" (click)="confirmarCerrarSinGuardar()">Descartar cambios</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL CONFIRMAR ELIMINACIÓN -->
+  @if (showConfirmModal()) {
+    <div class="modal-overlay-centered">
+      <div class="modal-content-warning">
+        <div class="modal-icon">⚠️</div>
+        <h3>Confirmar eliminación</h3>
+        <p>¿Estás seguro de que deseas eliminar este producto? Esta acción no se puede deshacer.</p>
+        <div class="modal-actions">
+          <button class="btn-secondary" (click)="cancelarEliminar()">Cancelar</button>
+          <button class="btn-danger" (click)="eliminarProducto()" [disabled]="isLoading()">
+            {{ isLoading() ? 'Eliminando...' : 'Eliminar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

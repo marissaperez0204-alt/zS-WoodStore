@@ -1,0 +1,77 @@
+/* Importar estilos de productos (son los mismos) */
+@import '../products/productos.css';
+
+/* Sobreescribir colores del menú para que coincidan con Shipment Tally */
+.sidebar-menu {
+  background: linear-gradient(180deg, rgba(11,77,160,0.95), rgba(44,120,210,0.95)) !important;
+  box-shadow: 0 10px 30px rgba(11,77,160,0.12) !important;
+}
+
+.menu-header {
+  background: rgba(7,16,38,0.95) !important;
+}
+
+/* Estilos específicos para Proveedores de Materiales */
+.material-badge {
+  background: var(--accent);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.calidad-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.calidad-badge.alta {
+  background: #12b981;
+  color: white;
+}
+
+.calidad-badge.media {
+  background: #f39c12;
+  color: white;
+}
+
+.calidad-badge.baja {
+  background: #e74c3c;
+  color: white;
+}
+
+.calificacion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.calificacion .stars {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.calificacion small {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.7rem;
+}
+
+/* Resaltar costo promedio */
+td:nth-child(5) {
+  font-weight: 600;
+  color: #3498db;
+}
+
+/* Estilo para tipo de material */
+td:nth-child(2) {
+  font-family: 'Courier New', monospace;
+  background: rgba(52, 152, 219, 0.1);
+  padding: 8px;
+  border-radius: 4px;
+}

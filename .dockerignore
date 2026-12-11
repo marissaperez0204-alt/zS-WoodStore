@@ -1,0 +1,29 @@
+# Lo que NO se manda a Docker al construir la imagen
+node_modules
+.angular
+dist
+docs
+WoodInv
+.git
+.github
+.vscode
+.idea
+*.log
+
+# Secretos y archivos locales: nunca dentro de la imagen
+.env
+.env.*
+ssl
+*.key
+*.pem
+id_ed25519*
+resultado-prueba-seguridad.txt
+
+# No se necesitan para compilar
+k8s
+supabase
+deploy/ssh
+deploy/nginx
+tmp_index.html
+move-build.js
+*.md

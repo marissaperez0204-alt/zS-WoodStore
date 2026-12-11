@@ -1,0 +1,31 @@
+# OPCIONAL (cluster real con dominio): publica la app con HTTPS (SSL) usando
+# ingress-nginx y cert-manager (certificado gratuito de Let's Encrypt).
+#   1. Cambiar "woodstore.tudominio.com" por el dominio real y apuntar el DNS al cluster.
+#   2. Tener instalados ingress-nginx y cert-manager con un ClusterIssuer "letsencrypt".
+#   3. kubectl apply -f k8s/opcional/ingress-tls.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: woodstore
+  namespace: woodstore
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - woodstore.tudominio.com
+      secretName: woodstore-tls
+  rules:
+    - host: woodstore.tudominio.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: woodstore
+                port:
+                  name: http

@@ -1,0 +1,72 @@
+# La app corriendo en Kubernetes: 2 copias (si una falla, la otra sigue atendiendo).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: woodstore
+  namespace: woodstore
+  labels:
+    app.kubernetes.io/name: woodstore
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: woodstore
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0   # al actualizar, nunca se queda sin copias funcionando
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: woodstore
+    spec:
+      automountServiceAccountToken: false   # la app no necesita hablar con la API de Kubernetes
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: woodstore
+          # Imagen construida localmente con: docker build -t woodstore:1.0 .
+          # En un cluster real: subirla a un registro (ej. ghcr.io/usuario/woodstore:1.0)
+          image: woodstore:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp   # unico lugar donde Nginx puede escribir (pid y temporales)
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

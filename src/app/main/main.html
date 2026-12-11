@@ -1,0 +1,135 @@
+<div class="main-wrapper">
+  <!-- Encabezado con fondo oscuro -->
+  <div class="top-header">
+    <button class="menu-button" (click)="toggleMenu()">
+      <span class="material-symbols-outlined">dehaze</span>
+    </button>
+    <h1>Stock General</h1>
+    <div class="search-container">
+      <div class="search-box">
+        <span class="search-icon" *ngIf="!busqueda">🔍</span>
+        <input 
+          type="text" 
+          placeholder="Buscar Producto" 
+          [(ngModel)]="busqueda"
+          class="search-input"
+        >
+      </div>
+      <button class="filter-button" (click)="toggleFiltro()">
+        <span class="material-icons">filter_list</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menú lateral desplegable -->
+  <div class="sidebar-menu" [class.open]="menuAbierto">
+    <div class="menu-header">
+      <h2>Menú</h2>
+      <button class="close-button" (click)="toggleMenu()">✕</button>
+    </div>
+    <nav class="menu-nav">
+  <a routerLink="/main" class="menu-item active">
+    <span class="material-icons">inventory_2</span>
+    Stock General
+  </a>
+  <a routerLink="/productos" class="menu-item">
+    <span class="material-icons">shopping_cart</span>
+    Catálogo de Perfiles
+  </a>
+  <a routerLink="/proveedores" class="menu-item">
+    <span class="material-icons">local_shipping</span>
+    Proveedores de Materiales
+  </a>
+  <a routerLink="/clientes" class="menu-item">
+    <span class="material-icons">people</span>
+    Clientes de Envíos
+  </a>
+  <a routerLink="/cotizaciones" class="menu-item">
+    <span class="material-icons">description</span>
+    Cotizaciones de Envío
+  </a>
+  <a routerLink="/shipment-tally" class="menu-item">
+    <span class="material-icons">inventory</span>
+    Shipment Tally
+  </a>
+  <a routerLink="/historial" class="menu-item">
+    <span class="material-icons">history</span>
+    Historial
+  </a>
+  <a routerLink="/analytics" class="menu-item">
+    <span class="material-icons">analytics</span>
+    Analytics
+  </a>
+  <a routerLink="/auditoria" class="menu-item">
+    <span class="material-icons">policy</span>
+    Auditoría
+  </a>
+  <a routerLink="/documentos" class="menu-item">
+    <span class="material-icons">folder_shared</span>
+    Documentos
+  </a>
+  <a routerLink="/configuracion" class="menu-item">
+    <span class="material-icons">settings</span>
+    Configuración
+  </a>
+  <a routerLink="/login" class="menu-item logout">
+    <span class="material-icons">logout</span>
+    Cerrar Sesión
+  </a>
+</nav>
+  </div>
+
+  <!-- Overlay para cerrar el menú al hacer clic fuera -->
+  <div class="menu-overlay" *ngIf="menuAbierto" (click)="toggleMenu()"></div>
+
+  <!-- Menú de filtros desplegable -->
+  <div class="filter-menu" *ngIf="mostrarFiltro">
+    <h3>Filtrar por:</h3>
+    <label>
+      <input type="radio" [(ngModel)]="filtroSeleccionado" value="todos" name="filtro">
+      Todos los campos
+    </label>
+    <label>
+      <input type="radio" [(ngModel)]="filtroSeleccionado" value="codigo" name="filtro">
+      Código de Barras
+    </label>
+    <label>
+      <input type="radio" [(ngModel)]="filtroSeleccionado" value="nombre" name="filtro">
+      Nombre del Producto
+    </label>
+    <label>
+      <input type="radio" [(ngModel)]="filtroSeleccionado" value="proveedor" name="filtro">
+      Proveedor
+    </label>
+  </div>
+
+  <!-- Contenido principal -->
+  <div class="content-area">
+   <div class="table-container">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Codigo de Barras</th>
+            <th>Nombre del producto</th>
+            <th>Caracteristicas</th>
+            <th>Precio</th>
+            <th>Existencias</th>
+            <th>Proveedor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let producto of filtrarProductos()">
+            <td>{{ producto.codigo }}</td>
+            <td>{{ producto.nombre }}</td>
+            <td>{{ producto.caracteristicas }}</td>
+            <td>${{ producto.precio.toLocaleString('es-MX') }}</td> 
+            <td>{{ producto.stock }}</td>
+            <td>{{ producto.proveedor }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+ </div>
+</div>

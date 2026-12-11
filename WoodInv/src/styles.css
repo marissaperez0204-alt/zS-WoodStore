@@ -1,0 +1,401 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+}
+
+/* ============================================
+   ESTILOS GLOBALES - TEMA CLARO Y OSCURO
+   ============================================ */
+
+/* Variables de tema oscuro (por defecto) */
+:root {
+  --bg-primary: linear-gradient(135deg, #0a3d0f 0%, #1a8a2e 50%, #2ecc71 100%);
+  --bg-header: linear-gradient(135deg, rgba(10, 61, 15, 0.98), rgba(26, 138, 46, 0.95));
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.9);
+  --card-bg: rgba(255, 255, 255, 0.08);
+  --table-header-bg: linear-gradient(135deg, rgba(10, 61, 15, 0.98), rgba(26, 138, 46, 0.95));
+  --table-row-odd: rgba(46, 204, 113, 0.15);
+  --table-row-even: rgba(46, 204, 113, 0.08);
+  --table-row-hover: rgba(46, 204, 113, 0.25);
+  --accent-color: #2ecc71;
+  --accent-hover: #27ae60;
+}
+
+/* Variables de tema claro */
+body[data-theme="light"] {
+  --bg-primary: linear-gradient(135deg, #ffffff 0%, #f0fff4 50%, #e8ffe8 100%);
+  --bg-header: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(240, 255, 244, 0.95));
+  --text-primary: #0a3d0f;
+  --text-secondary: rgba(10, 61, 15, 0.75);
+  --card-bg: rgba(255, 255, 255, 0.98);
+  --table-header-bg: linear-gradient(135deg, rgba(10, 61, 15, 0.95), rgba(26, 138, 46, 0.9));
+  --table-row-odd: rgba(46, 204, 113, 0.08);
+  --table-row-even: rgba(46, 204, 113, 0.04);
+  --table-row-hover: rgba(46, 204, 113, 0.15);
+  --accent-color: #27ae60;
+  --accent-hover: #2ecc71;
+}
+
+/* Aplicar tema a elementos principales */
+body[data-theme="light"] .main-wrapper {
+  background: var(--bg-primary) !important;
+}
+
+body[data-theme="light"] .top-header {
+  background: var(--bg-header) !important;
+}
+
+body[data-theme="light"] h1,
+body[data-theme="light"] h2,
+body[data-theme="light"] h3 {
+  color: var(--text-primary) !important;
+}
+
+body[data-theme="light"] .sidebar-menu {
+  background: var(--bg-header) !important;
+}
+
+body[data-theme="light"] .menu-header {
+  background: var(--bg-header) !important;
+}
+
+body[data-theme="light"] .menu-header h2,
+body[data-theme="light"] .close-button {
+  color: white !important;
+}
+
+body[data-theme="light"] .menu-item {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+body[data-theme="light"] .menu-item:hover,
+body[data-theme="light"] .menu-item.active {
+  color: white !important;
+}
+
+/* Tablas */
+body[data-theme="light"] .table-container {
+  background: rgba(255, 255, 255, 0.9) !important;
+}
+
+body[data-theme="light"] thead {
+  background: var(--table-header-bg) !important;
+}
+
+body[data-theme="light"] th {
+  color: white !important;
+}
+
+body[data-theme="light"] tbody tr:nth-child(odd) {
+  background: var(--table-row-odd) !important;
+}
+
+body[data-theme="light"] tbody tr:nth-child(even) {
+  background: var(--table-row-even) !important;
+}
+
+body[data-theme="light"] tbody tr:hover {
+  background: var(--table-row-hover) !important;
+}
+
+body[data-theme="light"] td {
+  color: var(--text-primary) !important;
+}
+
+/* Cards y modales */
+body[data-theme="light"] .config-card,
+body[data-theme="light"] .seccion-card,
+body[data-theme="light"] .carrito-card {
+  background: var(--card-bg) !important;
+}
+
+body[data-theme="light"] .card-header,
+body[data-theme="light"] .modal-header {
+  background: var(--bg-header) !important;
+}
+
+body[data-theme="light"] .card-header h2,
+body[data-theme="light"] .card-header h3,
+body[data-theme="light"] .modal-header h2 {
+  color: white !important;
+}
+
+body[data-theme="light"] .info-value,
+body[data-theme="light"] .setting-label,
+body[data-theme="light"] label {
+  color: var(--text-primary) !important;
+}
+
+body[data-theme="light"] .info-label,
+body[data-theme="light"] .setting-description {
+  color: var(--text-secondary) !important;
+}
+
+body[data-theme="light"] .modal-content-large,
+body[data-theme="light"] .modal-content-warning,
+body[data-theme="light"] .modal-content-password {
+  background: linear-gradient(135deg, #ecf0f1 0%, #bdc3c7 100%) !important;
+}
+
+body[data-theme="light"] .form-group label {
+  color: var(--text-primary) !important;
+}
+
+body[data-theme="light"] input,
+body[data-theme="light"] textarea,
+body[data-theme="light"] select {
+  background: rgba(11, 61, 11, 0.03) !important;
+  color: var(--text-primary) !important;
+}
+
+body[data-theme="light"] input::placeholder,
+body[data-theme="light"] textarea::placeholder {
+  color: rgba(11, 61, 11, 0.45) !important;
+}
+
+/* Búsqueda */
+body[data-theme="light"] .search-input {
+  background: white !important;
+  color: var(--text-primary) !important;
+}
+
+/* Carrito y cotizaciones */
+body[data-theme="light"] .carrito-item,
+body[data-theme="light"] .item-info h4,
+body[data-theme="light"] .total-label,
+body[data-theme="light"] .cliente-info p {
+  color: var(--text-primary) !important;
+}
+
+body[data-theme="light"] .item-detalles,
+body[data-theme="light"] .subtotal-label {
+  color: var(--text-secondary) !important;
+}
+
+/* ============================================
+   FIX: Menú hamburguesa en modo claro
+   ============================================ */
+
+/* Botón del menú hamburguesa en modo claro */
+body[data-theme="light"] .menu-button {
+  background: rgba(11, 61, 11, 0.06);
+}
+
+body[data-theme="light"] .menu-button:hover {
+  background: rgba(11, 61, 11, 0.10);
+}
+
+body[data-theme="light"] .menu-button .material-symbols-outlined,
+body[data-theme="light"] .menu-button .material-icons {
+  color: var(--text-primary) !important;
+}
+
+/* Botón de filtro también */
+body[data-theme="light"] .filter-button {
+  background: rgba(11, 61, 11, 0.06);
+  border: 1px solid rgba(11, 61, 11, 0.18);
+}
+
+body[data-theme="light"] .filter-button:hover {
+  background: rgba(11, 61, 11, 0.10);
+}
+
+body[data-theme="light"] .filter-button .material-icons {
+  color: var(--text-primary) !important;
+}
+
+/* Ícono de búsqueda */
+body[data-theme="light"] .search-icon {
+  color: var(--text-secondary) !important;
+}
+
+/* Asegurar que TODOS los iconos del header sean oscuros en modo claro */
+body[data-theme="light"] .top-header .material-icons,
+body[data-theme="light"] .top-header .material-symbols-outlined {
+  color: var(--text-primary) !important;
+}
+
+/* ============================================
+   TABLAS CON SCROLL MEJORADO
+   ============================================ */
+
+.table-container {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 0;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  position: relative;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Wrapper interno con scroll */
+.table-wrapper {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: calc(100vh - 250px);
+  border-radius: 10px;
+}
+
+table {
+  width: 100%;
+  min-width: 1000px;
+  border-collapse: collapse;
+  background: transparent;
+  margin: 0; /* ← AGREGADO: Sin márgenes */
+}
+
+thead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--table-header-bg);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+th {
+  padding: 16px;
+  text-align: left;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  letter-spacing: 0.3px;
+}
+
+tbody tr {
+  transition: background 0.3s ease;
+}
+
+tbody tr:nth-child(odd) {
+  background: var(--table-row-odd);
+}
+
+tbody tr:nth-child(even) {
+  background: var(--table-row-even);
+}
+
+tbody tr:hover {
+  background: var(--table-row-hover);
+  cursor: pointer;
+  transform: scale(1.01);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+td {
+  padding: 16px;
+  color: white;
+  font-size: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  vertical-align: middle;
+  transition: all 0.3s ease;
+}
+
+/* Scrollbar personalizado - MÁS DELGADO */
+.table-wrapper::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.table-wrapper::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  margin: 4px;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, rgba(46, 204, 113, 0.7), rgba(39, 174, 96, 0.8));
+  border-radius: 12px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  transition: all 0.3s ease;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, rgba(46, 204, 113, 0.9), rgba(39, 174, 96, 1));
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+/* Scrollbar horizontal */
+.table-wrapper::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Celdas */
+td, th {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+/* Columna de características puede ser más ancha */
+td:nth-child(4),
+th:nth-child(4) {
+  max-width: 300px;
+  white-space: normal;
+}
+
+/* Imagen de producto */
+.product-image {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: white;
+  padding: 2px;
+}
+
+/* Tema claro para tablas */
+body[data-theme="light"] .table-container {
+  background: rgba(255, 255, 255, 0.9) !important;
+}
+
+body[data-theme="light"] thead {
+  background: var(--table-header-bg) !important;
+}
+
+body[data-theme="light"] th {
+  color: white !important;
+}
+
+body[data-theme="light"] tbody tr:nth-child(odd) {
+  background: var(--table-row-odd) !important;
+}
+
+body[data-theme="light"] tbody tr:nth-child(even) {
+  background: var(--table-row-even) !important;
+}
+
+body[data-theme="light"] tbody tr:hover {
+  background: var(--table-row-hover) !important;
+}
+
+body[data-theme="light"] td {
+  color: var(--text-primary) !important;
+}
+
+body[data-theme="light"] .table-wrapper::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+body[data-theme="light"] .table-wrapper::-webkit-scrollbar-thumb {
+  background: rgba(40, 167, 69, 0.4);
+}
+
+body[data-theme="light"] .table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: rgba(40, 167, 69, 0.6);
+}

@@ -1,0 +1,243 @@
+<div class="main-wrapper">
+  <!-- Encabezado -->
+  <div class="top-header">
+    <button class="menu-button" (click)="toggleMenu()">
+      <span class="material-symbols-outlined">dehaze</span>
+    </button>
+    <h1>Documentos compartidos</h1>
+  </div>
+
+  <!-- Menú lateral -->
+  <div class="sidebar-menu" [class.open]="menuAbierto">
+    <div class="menu-header">
+      <h2>Menú</h2>
+      <button class="close-button" (click)="toggleMenu()">✕</button>
+    </div>
+    <nav class="menu-nav">
+      <a routerLink="/main" class="menu-item">
+        <span class="material-icons">inventory_2</span>
+        Stock General
+      </a>
+      <a routerLink="/productos" class="menu-item">
+        <span class="material-icons">shopping_cart</span>
+        Catálogo de Perfiles
+      </a>
+      <a routerLink="/proveedores" class="menu-item">
+        <span class="material-icons">local_shipping</span>
+        Proveedores de Materiales
+      </a>
+      <a routerLink="/clientes" class="menu-item">
+        <span class="material-icons">people</span>
+        Clientes de Envíos
+      </a>
+      <a routerLink="/cotizaciones" class="menu-item">
+        <span class="material-icons">description</span>
+        Cotizaciones de Envío
+      </a>
+      <a routerLink="/shipment-tally" class="menu-item">
+        <span class="material-icons">inventory</span>
+        Shipment Tally
+      </a>
+      <a routerLink="/historial" class="menu-item">
+        <span class="material-icons">history</span>
+        Historial
+      </a>
+      <a routerLink="/analytics" class="menu-item">
+        <span class="material-icons">analytics</span>
+        Analytics
+      </a>
+      <a routerLink="/auditoria" class="menu-item">
+        <span class="material-icons">policy</span>
+        Auditoría
+      </a>
+      <a routerLink="/documentos" class="menu-item active">
+        <span class="material-icons">folder_shared</span>
+        Documentos
+      </a>
+      <a routerLink="/configuracion" class="menu-item">
+        <span class="material-icons">settings</span>
+        Configuración
+      </a>
+      <a routerLink="/login" class="menu-item logout">
+        <span class="material-icons">logout</span>
+        Cerrar Sesión
+      </a>
+    </nav>
+  </div>
+
+  <!-- Overlay del menú -->
+  <div class="menu-overlay" *ngIf="menuAbierto" (click)="toggleMenu()"></div>
+
+  <!-- Contenido principal -->
+  <div class="content-area documentos">
+    <!-- Ruta actual -->
+    <nav class="doc-ruta">
+      <button class="doc-ruta-item" (click)="irA(-1)">
+        <span class="material-icons">folder_shared</span> Documentos
+      </button>
+      @for (segmento of ruta(); track $index) {
+        <span class="doc-ruta-sep">›</span>
+        <button class="doc-ruta-item" (click)="irA($index)">{{ nombreSegmento(segmento, $index) }}</button>
+      }
+    </nav>
+
+    @if (mensaje(); as m) {
+      <div class="doc-mensaje" [class.error]="m.tipo === 'error'">
+        <span>{{ m.texto }}</span>
+        <button class="doc-mensaje-cerrar" (click)="mensaje.set(null)" title="Cerrar">✕</button>
+      </div>
+    }
+
+    @if (!ruta().length) {
+      <!-- Carpetas principales (solo las que el rol puede ver) -->
+      <div class="doc-carpetas">
+        @for (carpeta of carpetasVisibles(); track carpeta.id) {
+          <button class="doc-carpeta" (click)="abrirCarpetaRaiz(carpeta)">
+            <span class="material-icons doc-carpeta-icono">folder</span>
+            <span class="doc-carpeta-nombre">{{ carpeta.nombre }}</span>
+            <span class="doc-carpeta-desc">{{ carpeta.descripcion }}</span>
+          </button>
+        } @empty {
+          <p class="doc-vacio">Cargando carpetas...</p>
+        }
+      </div>
+      <p class="doc-nota">
+        Los archivos se guardan en el servidor y se pueden abrir desde cualquier computadora o red
+        iniciando sesión. Cada carpeta solo la ven los roles autorizados.
+      </p>
+    } @else {
+      <!-- Dentro de una carpeta -->
+      @if (puedeModificar()) {
+        <div class="action-bar">
+          <label class="btn-primary doc-subir" [class.disabled]="subiendo()">
+            <span class="material-icons">upload_file</span>
+            {{ subiendo() ? 'Subiendo...' : 'Subir archivos' }}
+            <input type="file" multiple hidden [disabled]="subiendo()" (change)="onArchivosSeleccionados($event)">
+          </label>
+          <button class="btn-primary" (click)="abrirNuevaCarpeta()">
+            <span class="material-icons">create_new_folder</span>
+            Nueva carpeta
+          </button>
+        </div>
+      } @else {
+        <p class="doc-nota">Solo lectura: tu rol puede ver y descargar, pero no modificar esta carpeta.</p>
+      }
+
+      <div
+        class="table-container doc-zona"
+        [class.arrastrando]="arrastrando()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave()"
+        (drop)="onDrop($event)"
+      >
+        @if (cargando()) {
+          <p class="doc-vacio">Cargando...</p>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Tamaño</th>
+                <th>Modificado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (carpeta of carpetas(); track carpeta) {
+                <tr>
+                  <td class="doc-nombre">
+                    <button class="doc-link" (click)="abrirSubcarpeta(carpeta)">
+                      <span class="material-icons doc-icono-carpeta">folder</span>{{ carpeta }}
+                    </button>
+                  </td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>
+                    <div class="action-buttons">
+                      <button class="btn-edit" (click)="abrirSubcarpeta(carpeta)" title="Abrir">
+                        <span class="material-icons">folder_open</span>
+                      </button>
+                      @if (puedeModificar()) {
+                        <button class="btn-delete" (click)="confirmarEliminarCarpeta(carpeta)" title="Eliminar carpeta">
+                          <span class="material-icons">delete</span>
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+              @for (archivo of archivos(); track archivo.ruta) {
+                <tr>
+                  <td class="doc-nombre">
+                    <span class="material-icons doc-icono">{{ icono(archivo) }}</span>{{ archivo.nombre }}
+                  </td>
+                  <td>{{ formatoTamano(archivo.tamano) }}</td>
+                  <td>{{ archivo.actualizado ? (archivo.actualizado | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
+                  <td>
+                    <div class="action-buttons">
+                      <button class="btn-edit" (click)="descargar(archivo)" title="Descargar">
+                        <span class="material-icons">download</span>
+                      </button>
+                      @if (puedeModificar()) {
+                        <button class="btn-delete" (click)="confirmarEliminarArchivo(archivo)" title="Eliminar">
+                          <span class="material-icons">delete</span>
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+              @if (!carpetas().length && !archivos().length) {
+                <tr>
+                  <td colspan="4" class="doc-vacio">
+                    Carpeta vacía.
+                    @if (puedeModificar()) { Arrastra archivos aquí o usa "Subir archivos" (máx. {{ maxMb }} MB). }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- MODAL NUEVA CARPETA -->
+  @if (showNuevaCarpeta()) {
+    <div class="modal-overlay-centered">
+      <div class="modal-content-warning">
+        <div class="modal-icon">📁</div>
+        <h3>Nueva carpeta</h3>
+        <input
+          class="doc-input"
+          type="text"
+          maxlength="80"
+          placeholder="Nombre de la carpeta"
+          [(ngModel)]="nombreNuevaCarpeta"
+          (keyup.enter)="crearCarpeta()"
+        >
+        <div class="modal-actions">
+          <button class="btn-secondary" (click)="cerrarNuevaCarpeta()">Cancelar</button>
+          <button class="btn-primary" (click)="crearCarpeta()" [disabled]="!nombreNuevaCarpeta.trim()">Crear</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL CONFIRMAR ELIMINACIÓN -->
+  @if (aEliminar()) {
+    <div class="modal-overlay-centered">
+      <div class="modal-content-warning">
+        <div class="modal-icon">⚠️</div>
+        <h3>Confirmar eliminación</h3>
+        <p>¿Seguro que deseas eliminar {{ textoEliminar() }}? Esta acción no se puede deshacer.</p>
+        <div class="modal-actions">
+          <button class="btn-secondary" (click)="cancelarEliminar()">Cancelar</button>
+          <button class="btn-danger" (click)="eliminar()" [disabled]="cargando()">
+            {{ cargando() ? 'Eliminando...' : 'Eliminar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

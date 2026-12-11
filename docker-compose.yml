@@ -1,0 +1,39 @@
+# ============================================================================
+#  zS WoodStore con Docker Compose
+#    docker compose up -d --build      -> http://localhost:8080
+#    docker compose down               -> detener
+#  Opcional: crear un archivo .env (no se sube a GitHub) con
+#    SUPABASE_URL=https://xxxx.supabase.co
+#    SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxx
+#  Si no existe, se usa src/environments/environment.production.ts
+# ============================================================================
+services:
+  woodstore:
+    build:
+      context: .
+      args:
+        SUPABASE_URL: ${SUPABASE_URL:-}
+        SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+    image: woodstore:1.0
+    container_name: woodstore
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    # Seguridad del contenedor
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
